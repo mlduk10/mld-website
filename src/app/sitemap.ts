@@ -1,3 +1,4 @@
+import { serverUrl } from '@/lib/serverUrl'
 import type { MetadataRoute } from 'next'
 import { getPayloadClient } from '@/lib/payload'
 import { pathFor } from '@/lib/links'
@@ -6,7 +7,7 @@ import { htmlLang } from '@/lib/locales'
 export const dynamic = 'force-dynamic'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
+  const base = serverUrl()
   const payload = await getPayloadClient()
   const entries: MetadataRoute.Sitemap = []
   for (const collection of ['pages', 'sectors', 'projects', 'news'] as const) {

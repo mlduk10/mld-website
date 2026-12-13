@@ -9,6 +9,13 @@ Bilingual (English / Simplified Chinese) website and content management system f
 Built with [Next.js](https://nextjs.org) and [Payload CMS](https://payloadcms.com) 3, PostgreSQL, and a
 hand-built design system (no UI kit). Light, dark and automatic appearance.
 
+## Launch checklist
+
+The admin dashboard opens with a **Launch checklist**. It shows, in English or Chinese, what is still missing:
+legal disclosures, the enquiry email recipient, team profiles, real projects, and (for administrators) whether the
+site address, image storage and email sending are connected. Each item links to the place where it is fixed, and
+the list folds away once everything is done.
+
 ## What the admin can edit
 
 Everything visible on the site. Switch **Locale** (top right of the admin) between *English* and
@@ -26,7 +33,7 @@ Everything visible on the site. Switch **Locale** (top right of the admin) betwe
 | **Enquiries** | Messages from the contact form. |
 | **Company & site settings** | Logos (light/dark), contact details, social links, legal disclosures (company number, registered office). |
 | **Main menu / Footer** | Navigation links. |
-| **Users** | Administrators manage users; editors manage content only. |
+| **Users** | Administrators manage users; editors manage content only. The last administrator cannot be deleted or downgraded. |
 
 **Images per language:** every image field is translatable. Leave the Chinese version empty to reuse the
 English image; upload a different one if the Chinese site needs it (for example, an image with Chinese text).
@@ -65,8 +72,9 @@ Other commands: `pnpm test` (unit tests), `pnpm generate:types` (after changing 
 2. Add a Postgres database (e.g. Neon, London region) and a Vercel Blob store.
 3. Set environment variables: `DATABASE_URL`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SERVER_URL`,
    `BLOB_READ_WRITE_TOKEN`, and the `SMTP_*` / `EMAIL_FROM*` values.
-4. Deploy, then run `pnpm seed` once against the production database (from a local machine with the
-   production `DATABASE_URL` and `BLOB_READ_WRITE_TOKEN` set).
+4. Deploy, then load the starting content once: add `DATABASE_URL`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SERVER_URL`
+   and `BLOB_READ_WRITE_TOKEN` as GitHub repository secrets and run GitHub → Actions → *Seed production content*
+   (or run `pnpm seed` from a local machine with the same values set).
 5. Add the domain in Vercel and point DNS at it.
 
 Vercel's Hobby plan is for non-commercial use only; a company site needs the Pro plan.

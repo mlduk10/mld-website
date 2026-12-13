@@ -10,6 +10,7 @@ export const Pages: CollectionConfig = {
   labels: { singular: { en: 'Page', zh: '页面' }, plural: { en: 'Pages', zh: '页面' } },
   admin: {
     useAsTitle: 'title',
+    listSearchableFields: ['title', 'slug'],
     defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
     group: { en: 'Content', zh: '内容' },
     description: {
@@ -22,7 +23,9 @@ export const Pages: CollectionConfig = {
     },
   },
   access: { read: publishedOrLoggedIn, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
-  versions: { drafts: true, maxPerDoc: 30 },
+  // Changes save automatically as a draft while editing (and update Live Preview); visitors see
+  // them only after Publish.
+  versions: { drafts: { autosave: { interval: 1500 } }, maxPerDoc: 30 },
   hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
   fields: [
     { name: 'title', type: 'text', required: true, localized: true, label: { en: 'Title', zh: '标题' } },

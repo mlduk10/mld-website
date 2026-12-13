@@ -1,8 +1,8 @@
 import type { Media, Setting } from '@/payload-types'
+import { serverUrl } from './serverUrl'
 import { htmlLang, locales, type Locale } from './locales'
 
-export const siteUrl = () =>
-  (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
+export const siteUrl = serverUrl
 
 const absolute = (url: string) =>
   /^https?:\/\//.test(url) ? url : `${siteUrl()}${url.startsWith('/') ? '' : '/'}${url}`

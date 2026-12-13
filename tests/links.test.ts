@@ -49,3 +49,28 @@ describe('mediaSrc', () => {
     expect(mediaSrc('https://cdn.example.com/a.jpg')).toBe('https://cdn.example.com/a.jpg')
   })
 })
+
+describe('serverUrl', () => {
+  const keys = ['NEXT_PUBLIC_SERVER_URL', 'VERCEL_PROJECT_PRODUCTION_URL', 'VERCEL_URL'] as const
+  const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]))
+  const reset = () => keys.forEach((k) => delete process.env[k])
+  const restore = () => keys.forEach((k) => (saved[k] === undefined ? delete process.env[k] : (process.env[k] = saved[k])))
+
+  it('prefers the configured address and drops trailing slashes', async () => {
+    const { serverUrl } = await import('../src/lib/serverUrl')
+    reset()
+    process.env.NEXT_PUBLIC_SERVER_URL = 'https://www.example.co.uk/'
+    process.env.VERCEL_PROJECT_PRODUCTION_URL = 'mld.vercel.app'
+    expect(serverUrl()).toBe('https://www.example.co.uk')
+    restore()
+  })
+  it('falls back to the Vercel production address, then localhost', async () => {
+    const { serverUrl } = await import('../src/lib/serverUrl')
+    reset()
+    process.env.VERCEL_PROJECT_PRODUCTION_URL = 'mld.vercel.app'
+    expect(serverUrl()).toBe('https://mld.vercel.app')
+    delete process.env.VERCEL_PROJECT_PRODUCTION_URL
+    expect(serverUrl()).toBe('http://localhost:3000')
+    restore()
+  })
+})

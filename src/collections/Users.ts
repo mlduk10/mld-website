@@ -1,11 +1,30 @@
-import type { CollectionConfig } from 'payload'
+import { APIError, type CollectionConfig, type PayloadRequest } from 'payload'
 import { isAdmin, isAdminField } from '../access'
+
+/** Number of administrator accounts other than the given one. */
+const otherAdmins = async (req: PayloadRequest, id: number | string) => {
+  const { totalDocs } = await req.payload.count({
+    collection: 'users',
+    where: { and: [{ role: { equals: 'admin' } }, { id: { not_equals: id } }] },
+    overrideAccess: true,
+    req,
+  })
+  return totalDocs
+}
+
+const LAST_ADMIN = {
+  en: 'The site must always have at least one administrator. Make another user an administrator first.',
+  zh: '网站必须至少保留一名管理员。请先将其他用户设为管理员。',
+}
+const lastAdminError = (req: PayloadRequest) =>
+  new APIError(req.i18n?.language === 'zh' ? LAST_ADMIN.zh : LAST_ADMIN.en, 400, null, true)
 
 export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: { en: 'User', zh: '用户' }, plural: { en: 'Users', zh: '用户' } },
   admin: {
     useAsTitle: 'email',
+    listSearchableFields: ['email', 'name'],
     defaultColumns: ['name', 'email', 'role'],
     group: { en: 'Settings', zh: '设置' },
   },
@@ -35,6 +54,20 @@ export const Users: CollectionConfig = {
           if (totalDocs === 0) return { ...data, role: 'admin' }
         }
         return data
+      },
+      // Never allow the last administrator to be downgraded to editor.
+      async ({ req, operation, data, originalDoc }) => {
+        if (operation === 'update' && originalDoc?.role === 'admin' && data?.role && data.role !== 'admin') {
+          if ((await otherAdmins(req, originalDoc.id)) === 0) throw lastAdminError(req)
+        }
+        return data
+      },
+    ],
+    beforeDelete: [
+      // Never allow the last administrator account to be deleted.
+      async ({ req, id }) => {
+        const user = await req.payload.findByID({ collection: 'users', id, depth: 0, overrideAccess: true, req })
+        if (user?.role === 'admin' && (await otherAdmins(req, id)) === 0) throw lastAdminError(req)
       },
     ],
   },

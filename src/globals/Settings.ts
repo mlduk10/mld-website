@@ -56,6 +56,7 @@ export const Settings: GlobalConfig = {
             {
               name: 'phones',
               type: 'array',
+              admin: { components: { RowLabel: '/components/admin/RowLabels#ArrayRowLabel' } },
               label: { en: 'Telephone numbers', zh: '电话号码' },
               labels: { singular: { en: 'Number', zh: '号码' }, plural: { en: 'Numbers', zh: '号码' } },
               fields: [
@@ -96,6 +97,7 @@ export const Settings: GlobalConfig = {
             {
               name: 'social',
               type: 'array',
+              admin: { components: { RowLabel: '/components/admin/RowLabels#ArrayRowLabel' } },
               label: { en: 'Social media', zh: '社交媒体' },
               fields: [
                 {

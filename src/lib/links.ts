@@ -1,5 +1,6 @@
 import type { Locale } from './locales'
 import { isLocale } from './locales'
+import { serverUrl } from './serverUrl'
 
 type RefValue = { slug?: string | null } | string | number | null | undefined
 
@@ -46,6 +47,6 @@ export const isExternal = (href: string) => /^(https?:)?\/\//.test(href)
 
 /** Make media URLs on our own domain relative, so Next.js image optimisation treats them as local. */
 export const mediaSrc = (url: string): string => {
-  const origin = (process.env.NEXT_PUBLIC_SERVER_URL || '').replace(/\/$/, '')
+  const origin = serverUrl()
   return origin && url.startsWith(`${origin}/`) ? url.slice(origin.length) : url
 }

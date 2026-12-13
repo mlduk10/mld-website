@@ -10,6 +10,7 @@ export const News: CollectionConfig = {
   labels: { singular: { en: 'News article', zh: '新闻' }, plural: { en: 'News', zh: '新闻' } },
   admin: {
     useAsTitle: 'title',
+    listSearchableFields: ['title', 'slug'],
     defaultColumns: ['title', 'publishedDate', '_status'],
     group: { en: 'Content', zh: '内容' },
     preview: (doc, { locale }) =>
@@ -17,7 +18,9 @@ export const News: CollectionConfig = {
   },
   defaultSort: '-publishedDate',
   access: { read: publishedOrLoggedIn, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
-  versions: { drafts: true, maxPerDoc: 30 },
+  // Changes save automatically as a draft while editing (and update Live Preview); visitors see
+  // them only after Publish.
+  versions: { drafts: { autosave: { interval: 1500 } }, maxPerDoc: 30 },
   hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
   fields: [
     { name: 'title', type: 'text', required: true, localized: true, label: { en: 'Headline', zh: '标题' } },

@@ -14,6 +14,7 @@ export const Footer: GlobalConfig = {
     {
       name: 'columns',
       type: 'array',
+      admin: { components: { RowLabel: '/components/admin/RowLabels#ArrayRowLabel' } },
       maxRows: 5,
       label: { en: 'Link columns', zh: '链接栏' },
       fields: [
@@ -21,6 +22,7 @@ export const Footer: GlobalConfig = {
         {
           name: 'links',
           type: 'array',
+          admin: { components: { RowLabel: '/components/admin/RowLabels#ArrayRowLabel' } },
           label: { en: 'Links', zh: '链接' },
           fields: linkFields({ required: true }),
         },
@@ -29,6 +31,7 @@ export const Footer: GlobalConfig = {
     {
       name: 'legalLinks',
       type: 'array',
+      admin: { components: { RowLabel: '/components/admin/RowLabels#ArrayRowLabel' } },
       label: { en: 'Legal links (bottom row)', zh: '法律链接（底部）' },
       fields: linkFields({ required: true }),
     },

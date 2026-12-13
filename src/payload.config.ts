@@ -21,6 +21,7 @@ import { Users } from './collections/Users'
 import { Footer } from './globals/Footer'
 import { Header } from './globals/Header'
 import { Settings } from './globals/Settings'
+import { serverUrl } from './lib/serverUrl'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -70,13 +71,19 @@ const email = process.env.SMTP_HOST
   : undefined
 
 export default buildConfig({
-  serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
+  serverURL: serverUrl(),
   routes: { admin: '/studio' },
   admin: {
     user: Users.slug,
-    meta: { titleSuffix: ' · MLD Studio', robots: 'noindex, nofollow' },
+    meta: {
+      titleSuffix: ' · MLD Studio',
+      robots: 'noindex, nofollow',
+      icons: [{ rel: 'icon', type: 'image/png', url: '/brand/mld-mark.png' }],
+    },
     avatar: 'default',
+    dateFormat: 'd MMM yyyy, HH:mm',
     components: {
+      beforeDashboard: ['/components/admin/LaunchChecklist#LaunchChecklist'],
       graphics: {
         Logo: '/components/admin/Graphics#AdminLogo',
         Icon: '/components/admin/Graphics#AdminIcon',

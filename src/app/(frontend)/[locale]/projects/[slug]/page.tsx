@@ -13,6 +13,8 @@ import Link from 'next/link'
 
 type Params = Promise<{ locale: string; slug: string }>
 export const revalidate = 3600
+// Pages are rendered on first visit, then served from the cache until content changes in the admin.
+export const generateStaticParams = async () => []
 
 export async function generateMetadata({ params }: { params: Params }) {
   const { locale, slug } = await params

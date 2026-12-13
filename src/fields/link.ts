@@ -69,6 +69,7 @@ export const linkGroup = (name = 'link', opts: { required?: boolean; withAppeara
 export const linksArray = (name = 'links', maxRows = 2): Field => ({
   name,
   type: 'array',
+  admin: { components: { RowLabel: '/components/admin/RowLabels#ArrayRowLabel' } },
   maxRows,
   label: { en: 'Links', zh: '链接' },
   labels: { singular: { en: 'Link', zh: '链接' }, plural: { en: 'Links', zh: '链接' } },

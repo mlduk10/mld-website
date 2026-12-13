@@ -13,6 +13,7 @@ export const Header: GlobalConfig = {
     {
       name: 'items',
       type: 'array',
+      admin: { components: { RowLabel: '/components/admin/RowLabels#ArrayRowLabel' } },
       maxRows: 8,
       label: { en: 'Menu items', zh: '菜单项' },
       labels: { singular: { en: 'Menu item', zh: '菜单项' }, plural: { en: 'Menu items', zh: '菜单项' } },

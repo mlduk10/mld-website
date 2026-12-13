@@ -81,6 +81,7 @@ export const TilesBlock: Block = {
     {
       name: 'tiles',
       type: 'array',
+      admin: { components: { RowLabel: '/components/admin/RowLabels#ArrayRowLabel' } },
       minRows: 1,
       label: L('Tiles', '图块'),
       labels: { singular: L('Tile', '图块'), plural: L('Tiles', '图块') },
@@ -139,6 +140,7 @@ export const StatsBlock: Block = {
     {
       name: 'items',
       type: 'array',
+      admin: { components: { RowLabel: '/components/admin/RowLabels#ArrayRowLabel' } },
       minRows: 1,
       maxRows: 6,
       label: L('Figures', '数据'),
@@ -312,6 +314,19 @@ export const ContactBlock: Block = {
   ],
 }
 
+/**
+ * Every section shows its number, type and heading in the admin (instead of an editable,
+ * usually empty "block name").
+ */
+const withLabel = (block: Block): Block => ({
+  ...block,
+  admin: {
+    ...block.admin,
+    disableBlockName: true,
+    components: { ...block.admin?.components, Label: '/components/admin/RowLabels#BlockRowLabel' },
+  },
+})
+
 export const pageBlocks: Block[] = [
   HeroBlock,
   TilesBlock,
@@ -326,4 +341,4 @@ export const pageBlocks: Block[] = [
   TeamBlock,
   NewsBlock,
   ContactBlock,
-]
+].map(withLabel)
