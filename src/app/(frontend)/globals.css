@@ -1572,6 +1572,145 @@ html[lang^='zh'] .site-footer {
   }
 }
 
+/* ---------- Light on buttons and cards ----------
+   A thin point of light travels slowly around the edge of filled and outline buttons, and a soft
+   sheen crosses buttons and image cards on hover. Only a 1.5px ring and a pseudo-element are
+   repainted, and everything stops for visitors who prefer reduced motion. */
+@property --glint-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+:root {
+  --glint: #6e9cff;
+}
+[data-theme='dark'],
+.tone-navy,
+.tone-dark,
+.hero--cover {
+  --glint: rgba(255, 255, 255, 0.9);
+}
+.btn {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  transition:
+    background-color 0.2s var(--ease),
+    color 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    transform 0.2s var(--ease),
+    box-shadow 0.3s var(--ease);
+}
+/* The travelling light: a ring drawn with a rotating conic gradient, masked to the border. */
+.btn-button::before,
+.btn-outline::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--glint-angle),
+    transparent 0deg 250deg,
+    color-mix(in srgb, var(--glint) 35%, transparent) 300deg,
+    var(--glint) 345deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: glint-orbit 7s linear infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+/* The sheen: a soft diagonal highlight that crosses once on hover. */
+.btn-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 65%
+  );
+  background-size: 250% 100%;
+  background-position: 130% 0;
+  pointer-events: none;
+}
+.btn-button:hover::after {
+  transition: background-position 0.9s var(--ease);
+  background-position: -30% 0;
+}
+.btn-button:hover::before,
+.btn-outline:hover::before {
+  animation-duration: 2.4s;
+}
+.btn-button:hover {
+  box-shadow: 0 6px 22px -10px color-mix(in srgb, var(--glint) 70%, transparent);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+@keyframes glint-orbit {
+  to {
+    --glint-angle: 360deg;
+  }
+}
+/* Light buttons (on photos and navy sections) take a navy-tinted sheen instead of white. */
+.hero--cover .btn-button::after,
+.tone-navy .btn-button::after,
+.tone-dark .btn-button::after,
+[data-theme='dark'] .btn-button::after {
+  background-image: linear-gradient(105deg, transparent 35%, rgba(1, 33, 105, 0.12) 50%, transparent 65%);
+}
+
+/* Image cards: a slow sweep of light across the photo on hover. */
+.tile--link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.14) 50%, transparent 60%);
+  background-size: 300% 100%;
+  background-position: 120% 0;
+  pointer-events: none;
+}
+.tile--link:hover::after {
+  transition: background-position 1.4s var(--ease);
+  background-position: -20% 0;
+}
+
+/* Arrow links: the chevron eases forward a little further, with a gentle return. */
+.link-arrow__icon {
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Form fields: a soft halo fades in on focus. */
+.field input,
+.field textarea,
+.field select {
+  transition: border-color 0.2s var(--ease), box-shadow 0.3s var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-button::before,
+  .btn-outline::before {
+    animation: none;
+    opacity: 0;
+  }
+  .btn-button::after,
+  .tile--link::after {
+    display: none;
+  }
+  .btn:active {
+    transform: none;
+  }
+}
+
 /* ---------- Phones: shorter scroll, larger tap targets ---------- */
 @media (max-width: 599px) {
   /* Key figures sit two to a row instead of one long column. */
