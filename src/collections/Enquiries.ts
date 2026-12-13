@@ -7,6 +7,7 @@ export const Enquiries: CollectionConfig = {
   labels: { singular: { en: 'Enquiry', zh: '咨询' }, plural: { en: 'Enquiries', zh: '咨询信息' } },
   admin: {
     useAsTitle: 'name',
+    listSearchableFields: ['name', 'email', 'organisation', 'topic'],
     defaultColumns: ['name', 'email', 'organisation', 'status', 'createdAt'],
     group: { en: 'Inbox', zh: '收件箱' },
     description: {
@@ -33,6 +34,11 @@ export const Enquiries: CollectionConfig = {
     },
     { name: 'topic', type: 'text', label: { en: 'Topic', zh: '主题' }, admin: { readOnly: true } },
     { name: 'message', type: 'textarea', required: true, label: { en: 'Message', zh: '留言' }, admin: { readOnly: true } },
+    {
+      name: 'reply',
+      type: 'ui',
+      admin: { position: 'sidebar', components: { Field: '/components/admin/EnquiryReply#EnquiryReply' } },
+    },
     { name: 'locale', type: 'text', label: { en: 'Site language', zh: '网站语言' }, admin: { readOnly: true, position: 'sidebar' } },
     {
       name: 'status',

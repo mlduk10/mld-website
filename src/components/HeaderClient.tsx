@@ -1,4 +1,5 @@
 'use client'
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
@@ -6,7 +7,7 @@ import { Close, MenuIcon } from './Icons'
 import { LanguageSwitch } from './LanguageSwitch'
 import { ThemeToggle } from './Theme'
 
-type Logo = { url: string; width: number; height: number } | null
+type Logo = { url: string; width: number; height: number; svg?: boolean } | null
 type Props = {
   locale: 'en' | 'zh'
   items: { label: string; href: string }[]
@@ -54,20 +55,24 @@ export function HeaderClient({ locale, items, siteName, logo, logoDark, t }: Pro
         <Link href={`/${locale}`} className="site-logo" aria-label={`${siteName} – ${t.home}`}>
           {logo ? (
             <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              {/* Shown at 30px high: request a small optimised copy, not the original upload. */}
+              <Image
                 src={logo.url}
                 alt=""
                 width={logo.width}
                 height={logo.height}
+                sizes="96px"
+                priority
+                unoptimized={logo.svg}
                 className="logo-light"
               />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src={(logoDark ?? logo).url}
                 alt=""
-                width={logo.width}
-                height={logo.height}
+                width={(logoDark ?? logo).width}
+                height={(logoDark ?? logo).height}
+                sizes="96px"
+                unoptimized={(logoDark ?? logo).svg}
                 className="logo-dark"
               />
             </>

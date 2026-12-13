@@ -6,6 +6,14 @@ export function RevealObserver() {
   useEffect(() => {
     const root = document.documentElement
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    // Content already on screen stays put: only content further down fades in as it scrolls into view.
+    // This avoids hiding and re-showing what the visitor is already looking at.
+    // This also applies after client-side navigation, so new pages appear instantly.
+    const showOnScreen = () =>
+      document.querySelectorAll('[data-reveal]:not(.is-visible)').forEach((el) => {
+        if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('is-visible')
+      })
+    showOnScreen()
     root.classList.add('js-reveal')
     const io = new IntersectionObserver(
       (entries) => {
@@ -18,8 +26,10 @@ export function RevealObserver() {
       },
       { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
     )
-    const observe = () =>
+    const observe = () => {
+      showOnScreen()
       document.querySelectorAll('[data-reveal]:not(.is-visible)').forEach((el) => io.observe(el))
+    }
     observe()
     const mo = new MutationObserver(observe)
     mo.observe(document.body, { childList: true, subtree: true })

@@ -6,6 +6,7 @@ export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: { en: 'Image', zh: '图片' }, plural: { en: 'Media library', zh: '媒体库' } },
   admin: {
+    listSearchableFields: ['alt', 'filename'],
     group: { en: 'Content', zh: '内容' },
     description: {
       en: 'Upload photos once and reuse them anywhere. Click the image to set its focal point so crops keep the subject in view.',

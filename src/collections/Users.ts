@@ -24,6 +24,7 @@ export const Users: CollectionConfig = {
   labels: { singular: { en: 'User', zh: '用户' }, plural: { en: 'Users', zh: '用户' } },
   admin: {
     useAsTitle: 'email',
+    listSearchableFields: ['email', 'name'],
     defaultColumns: ['name', 'email', 'role'],
     group: { en: 'Settings', zh: '设置' },
   },

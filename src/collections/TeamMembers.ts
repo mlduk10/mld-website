@@ -7,6 +7,7 @@ export const TeamMembers: CollectionConfig = {
   labels: { singular: { en: 'Team member', zh: '团队成员' }, plural: { en: 'Our Team', zh: '我们的团队' } },
   admin: {
     useAsTitle: 'name',
+    listSearchableFields: ['name', 'position'],
     defaultColumns: ['name', 'position', 'group', 'order', 'visible'],
     group: { en: 'Content', zh: '内容' },
     description: {

@@ -21,7 +21,12 @@ export async function Header({ locale }: { locale: Locale }) {
       siteName={settings.siteName || 'MLD'}
       logo={
         logo
-          ? { url: mediaSrc(logo.url!), width: logo.width ?? 100, height: logo.height ?? 70 }
+          ? {
+              url: mediaSrc(logo.url!),
+              width: logo.width ?? 100,
+              height: logo.height ?? 70,
+              svg: logo.mimeType === 'image/svg+xml',
+            }
           : null
       }
       logoDark={
@@ -30,6 +35,7 @@ export async function Header({ locale }: { locale: Locale }) {
               url: mediaSrc(logoDark.url!),
               width: logoDark.width ?? 100,
               height: logoDark.height ?? 70,
+              svg: logoDark.mimeType === 'image/svg+xml',
             }
           : null
       }

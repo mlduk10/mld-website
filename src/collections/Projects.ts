@@ -10,6 +10,7 @@ export const Projects: CollectionConfig = {
   labels: { singular: { en: 'Project', zh: '项目' }, plural: { en: 'Projects', zh: '项目' } },
   admin: {
     useAsTitle: 'title',
+    listSearchableFields: ['title', 'country', 'slug'],
     defaultColumns: ['title', 'country', 'status', 'year', '_status'],
     group: { en: 'Content', zh: '内容' },
     preview: (doc, { locale }) =>
@@ -17,7 +18,9 @@ export const Projects: CollectionConfig = {
   },
   defaultSort: 'order',
   access: { read: publishedOrLoggedIn, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
-  versions: { drafts: true, maxPerDoc: 30 },
+  // Changes save automatically as a draft while editing (and update Live Preview); visitors see
+  // them only after Publish.
+  versions: { drafts: { autosave: { interval: 1500 } }, maxPerDoc: 30 },
   hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
   fields: [
     { name: 'title', type: 'text', required: true, localized: true, label: { en: 'Project name', zh: '项目名称' } },
