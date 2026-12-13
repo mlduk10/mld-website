@@ -5,7 +5,7 @@ const config = [
   ...nextVitals,
   ...nextTs,
   {
-    ignores: ['.next/**', 'node_modules/**', 'media/**', 'src/payload-types.ts', 'src/migrations/**', 'src/app/(payload)/**'],
+    ignores: ['.next/**', '.netlify/**', 'node_modules/**', 'media/**', 'src/payload-types.ts', 'src/migrations/**', 'src/app/(payload)/**'],
   },
 ]
 

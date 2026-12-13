@@ -2,7 +2,6 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { s3Storage } from '@payloadcms/storage-s3'
-import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import { en } from '@payloadcms/translations/languages/en'
 import { zh } from '@payloadcms/translations/languages/zh'
 import path from 'path'
@@ -28,22 +27,18 @@ const dirname = path.dirname(filename)
 
 const plugins: Plugin[] = []
 
-// Media storage: Vercel Blob, or any S3-compatible bucket (AWS S3, Cloudflare R2,
-// Alibaba Cloud OSS). Falls back to the local disk when neither is configured.
-if (process.env.BLOB_READ_WRITE_TOKEN) {
-  plugins.push(
-    vercelBlobStorage({
-      collections: { media: true },
-      token: process.env.BLOB_READ_WRITE_TOKEN,
-      // Upload straight from the browser to Blob: Vercel functions reject request bodies over 4.5 MB.
-      clientUploads: true,
-    }),
-  )
-} else if (process.env.S3_BUCKET) {
+// Media storage: any S3-compatible bucket (Cloudflare R2, AWS S3, Alibaba Cloud OSS).
+// Falls back to the local disk when it is not configured (local development only). The plugin is
+// always registered, switched on or off, so the admin's import map is the same in every setup.
+{
   plugins.push(
     s3Storage({
+      enabled: Boolean(process.env.S3_BUCKET),
+      // Keep the storage fields (such as the object key) in the database schema whether or not
+      // the bucket is configured, so migrations are the same everywhere.
+      alwaysInsertFields: true,
       collections: { media: true },
-      bucket: process.env.S3_BUCKET,
+      bucket: process.env.S3_BUCKET || '',
       config: {
         region: process.env.S3_REGION || 'auto',
         endpoint: process.env.S3_ENDPOINT || undefined,
@@ -53,6 +48,10 @@ if (process.env.BLOB_READ_WRITE_TOKEN) {
           secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
         },
       },
+      // Upload straight from the browser to the bucket. Netlify functions reject request bodies
+      // over about 4.5 MB, which many photos exceed. The bucket needs a CORS rule for this
+      // (see docs/netlify-setup.md).
+      clientUploads: process.env.S3_CLIENT_UPLOADS !== 'false',
     }),
   )
 }
@@ -94,10 +93,16 @@ export default buildConfig({
       url: ({ data, collectionConfig, locale }) => {
         const loc = (typeof locale === 'string' ? locale : locale?.code) || 'en'
         const slug = data?.slug as string | undefined
-        const prefix: Record<string, string> = { sectors: '/what-we-do', projects: '/projects', news: '/news' }
+        const prefix: Record<string, string> = {
+          sectors: '/what-we-do',
+          projects: '/projects',
+          news: '/news',
+        }
         const coll = collectionConfig?.slug ?? 'pages'
         const path =
-          coll in prefix ? `/${loc}${prefix[coll]}/${slug}` : `/${loc}${slug && slug !== 'home' ? `/${slug}` : ''}`
+          coll in prefix
+            ? `/${loc}${prefix[coll]}/${slug}`
+            : `/${loc}${slug && slug !== 'home' ? `/${slug}` : ''}`
         return `/next/preview?path=${encodeURIComponent(path)}`
       },
       collections: ['pages', 'sectors', 'projects', 'news'],

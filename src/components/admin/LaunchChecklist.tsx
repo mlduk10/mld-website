@@ -1,5 +1,5 @@
 import type { ServerProps } from 'payload'
-import { serverUrl } from '../../lib/serverUrl'
+import { onTemporaryAddress, serverUrl } from '../../lib/serverUrl'
 
 /**
  * Shown at the top of the admin dashboard. Lists what still has to be done before (and after)
@@ -16,7 +16,8 @@ type Item = {
   href?: string
 }
 
-const FREE_MAIL = /@(hotmail|outlook|live|msn|gmail|googlemail|yahoo|icloud|me|qq|163|126|sina|foxmail|aol)\./i
+const FREE_MAIL =
+  /@(hotmail|outlook|live|msn|gmail|googlemail|yahoo|icloud|me|qq|163|126|sina|foxmail|aol)\./i
 
 export async function LaunchChecklist({ payload, i18n, user }: ServerProps) {
   const zh = i18n?.language === 'zh'
@@ -25,10 +26,26 @@ export async function LaunchChecklist({ payload, i18n, user }: ServerProps) {
 
   const [settings, visibleTeam, projects, exampleProject, adminCount] = await Promise.all([
     payload.findGlobal({ slug: 'settings', locale: 'en', depth: 0, overrideAccess: true }),
-    payload.count({ collection: 'team', where: { visible: { equals: true } }, overrideAccess: true }),
-    payload.count({ collection: 'projects', where: { _status: { equals: 'published' } }, overrideAccess: true }),
-    payload.count({ collection: 'projects', where: { slug: { equals: 'example-project' } }, overrideAccess: true }),
-    payload.count({ collection: 'users', where: { role: { equals: 'admin' } }, overrideAccess: true }),
+    payload.count({
+      collection: 'team',
+      where: { visible: { equals: true } },
+      overrideAccess: true,
+    }),
+    payload.count({
+      collection: 'projects',
+      where: { _status: { equals: 'published' } },
+      overrideAccess: true,
+    }),
+    payload.count({
+      collection: 'projects',
+      where: { slug: { equals: 'example-project' } },
+      overrideAccess: true,
+    }),
+    payload.count({
+      collection: 'users',
+      where: { role: { equals: 'admin' } },
+      overrideAccess: true,
+    }),
   ])
 
   const settingsHref = `${admin}/globals/settings`
@@ -91,35 +108,47 @@ export async function LaunchChecklist({ payload, i18n, user }: ServerProps) {
     },
   ]
 
-  const onVercel = Boolean(process.env.VERCEL)
-  const urlSet = Boolean(process.env.NEXT_PUBLIC_SERVER_URL?.trim()) && !(onVercel && serverUrl().includes('localhost'))
-  const hasStorage = Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.S3_BUCKET)
+  // NETLIFY is set during builds; SITE_ID is also set while the site runs.
+  const onNetlify = Boolean(process.env.NETLIFY || process.env.SITE_ID)
+  const urlSet = Boolean(process.env.NEXT_PUBLIC_SERVER_URL?.trim())
+  const temporary = onTemporaryAddress()
+  const hasStorage = Boolean(process.env.S3_BUCKET)
   const server: Item[] = [
     {
-      ok: urlSet,
+      ok: urlSet && !temporary,
       level: 'required',
-      en: urlSet
-        ? `The site address is set to ${serverUrl()}.`
-        : `Set NEXT_PUBLIC_SERVER_URL to the live domain (currently ${serverUrl()}), then redeploy.`,
-      zh: urlSet
-        ? `网站地址已设置为 ${serverUrl()}。`
-        : `将 NEXT_PUBLIC_SERVER_URL 设置为正式域名（当前为 ${serverUrl()}），然后重新部署。`,
+      en: !urlSet
+        ? `Set NEXT_PUBLIC_SERVER_URL to the live domain (currently ${serverUrl()}), then redeploy.`
+        : temporary
+          ? `The site address is the temporary ${serverUrl()}. Connect the domain, set NEXT_PUBLIC_SERVER_URL to it and redeploy. Search engines are kept away until then.`
+          : `The site address is set to ${serverUrl()}.`,
+      zh: !urlSet
+        ? `将 NEXT_PUBLIC_SERVER_URL 设置为正式域名（当前为 ${serverUrl()}），然后重新部署。`
+        : temporary
+          ? `网站地址目前为临时地址 ${serverUrl()}。请连接正式域名，将 NEXT_PUBLIC_SERVER_URL 设为该域名并重新部署。在此之前，搜索引擎不会收录本网站。`
+          : `网站地址已设置为 ${serverUrl()}。`,
     },
     {
-      ok: hasStorage || !onVercel,
+      ok: hasStorage || !onNetlify,
       level: 'required',
-      en: hasStorage || !onVercel
-        ? 'Image storage is connected.'
-        : 'Connect image storage (BLOB_READ_WRITE_TOKEN for Vercel Blob, or the S3_* settings). Without it, uploaded images are lost.',
-      zh: hasStorage || !onVercel
-        ? '图片存储已连接。'
-        : '连接图片存储（Vercel Blob 的 BLOB_READ_WRITE_TOKEN，或 S3_* 设置）。未连接时，上传的图片会丢失。',
+      en:
+        hasStorage || !onNetlify
+          ? 'Image storage is connected.'
+          : 'Connect image storage (the S3_* settings for the Cloudflare R2 bucket). Without it, uploaded images are lost.',
+      zh:
+        hasStorage || !onNetlify
+          ? '图片存储已连接。'
+          : '连接图片存储（Cloudflare R2 存储桶的 S3_* 设置）。未连接时，上传的图片会丢失。',
     },
     {
       ok: Boolean(process.env.SMTP_HOST),
       level: 'required',
-      en: process.env.SMTP_HOST ? 'Email sending is connected.' : 'Connect email sending (SMTP_* settings). Needed for enquiry notifications and password resets.',
-      zh: process.env.SMTP_HOST ? '邮件发送服务已连接。' : '连接邮件发送服务（SMTP_* 设置），用于咨询通知和重置密码。',
+      en: process.env.SMTP_HOST
+        ? 'Email sending is connected.'
+        : 'Connect email sending (SMTP_* settings). Needed for enquiry notifications and password resets.',
+      zh: process.env.SMTP_HOST
+        ? '邮件发送服务已连接。'
+        : '连接邮件发送服务（SMTP_* 设置），用于咨询通知和重置密码。',
     },
     {
       ok: (process.env.PAYLOAD_SECRET || '').length >= 32,
@@ -138,7 +167,16 @@ export async function LaunchChecklist({ payload, i18n, user }: ServerProps) {
 
   const sections = [
     { title: zh ? '网站内容' : 'Website content', items: content },
-    ...(isAdmin ? [{ title: zh ? '服务器与服务（仅管理员可见）' : 'Server and services (administrators only)', items: server }] : []),
+    ...(isAdmin
+      ? [
+          {
+            title: zh
+              ? '服务器与服务（仅管理员可见）'
+              : 'Server and services (administrators only)',
+            items: server,
+          },
+        ]
+      : []),
   ]
   const outstanding = sections.flatMap((s) => s.items).filter((i) => !i.ok)
   const required = outstanding.filter((i) => i.level === 'required').length
@@ -166,15 +204,32 @@ export async function LaunchChecklist({ payload, i18n, user }: ServerProps) {
             <h3>{section.title}</h3>
             <ul>
               {section.items.map((item, i) => (
-                <li key={i} className={item.ok ? 'is-ok' : item.level === 'required' ? 'is-required' : 'is-recommended'}>
+                <li
+                  key={i}
+                  className={
+                    item.ok ? 'is-ok' : item.level === 'required' ? 'is-required' : 'is-recommended'
+                  }
+                >
                   <span className="mld-launch__mark" aria-hidden="true">
                     {item.ok ? '✓' : item.level === 'required' ? '!' : '○'}
                   </span>
                   <span>
-                    {item.href && !item.ok ? <a href={item.href}>{zh ? item.zh : item.en}</a> : zh ? item.zh : item.en}
+                    {item.href && !item.ok ? (
+                      <a href={item.href}>{zh ? item.zh : item.en}</a>
+                    ) : zh ? (
+                      item.zh
+                    ) : (
+                      item.en
+                    )}
                     {!item.ok && (
                       <span className="mld-launch__level">
-                        {item.level === 'required' ? (zh ? '必需' : 'Required') : zh ? '建议' : 'Recommended'}
+                        {item.level === 'required'
+                          ? zh
+                            ? '必需'
+                            : 'Required'
+                          : zh
+                            ? '建议'
+                            : 'Recommended'}
                       </span>
                     )}
                   </span>
