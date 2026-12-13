@@ -15,7 +15,9 @@ export function ContactForm({
   successMessage?: string | null
   privacyHref: string
 }) {
-  const [state, action, pending] = useActionState<EnquiryState, FormData>(submitEnquiry, { status: 'idle' })
+  const [state, action, pending] = useActionState<EnquiryState, FormData>(submitEnquiry, {
+    status: 'idle',
+  })
   const startedRef = useRef<HTMLInputElement>(null)
   useEffect(() => {
     if (startedRef.current) startedRef.current.value = String(Date.now())
@@ -76,7 +78,9 @@ export function ContactForm({
       <label className="checkbox">
         <input type="checkbox" name="consent" required />
         <span>
-          {t.consent} <Link href={privacyHref}>{t.privacy}</Link>
+          {t.consentBefore}
+          <Link href={privacyHref}>{t.privacy}</Link>
+          {t.consentAfter}
         </span>
       </label>
       {state.status === 'invalid' && (

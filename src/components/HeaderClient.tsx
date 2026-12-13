@@ -14,6 +14,7 @@ type Props = {
   logo: Logo
   logoDark: Logo
   t: {
+    mainNav: string
     menu: string
     closeMenu: string
     home: string
@@ -43,18 +44,32 @@ export function HeaderClient({ locale, items, siteName, logo, logoDark, t }: Pro
   }, [open])
 
   const isActive = (href: string) =>
-    href === `/${locale}` ? pathname === href : pathname === href || pathname?.startsWith(`${href}/`)
+    href === `/${locale}`
+      ? pathname === href
+      : pathname === href || pathname?.startsWith(`${href}/`)
 
   return (
     <header className={`site-header${open ? ' is-open' : ''}`}>
-      <nav className="site-nav" aria-label="Main">
+      <nav className="site-nav" aria-label={t.mainNav}>
         <Link href={`/${locale}`} className="site-logo" aria-label={`${siteName} – ${t.home}`}>
           {logo ? (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={logo.url} alt="" width={logo.width} height={logo.height} className="logo-light" />
+              <img
+                src={logo.url}
+                alt=""
+                width={logo.width}
+                height={logo.height}
+                className="logo-light"
+              />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={(logoDark ?? logo).url} alt="" width={logo.width} height={logo.height} className="logo-dark" />
+              <img
+                src={(logoDark ?? logo).url}
+                alt=""
+                width={logo.width}
+                height={logo.height}
+                className="logo-dark"
+              />
             </>
           ) : (
             <span className="site-logo__text">{siteName}</span>

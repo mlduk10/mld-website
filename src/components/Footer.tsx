@@ -4,6 +4,17 @@ import { resolveHref } from '@/lib/links'
 import type { Locale } from '@/lib/locales'
 import { getFooter, getSettings } from '@/lib/payload'
 
+const socialName: Record<string, string> = {
+  linkedin: 'LinkedIn',
+  wechat: 'WeChat',
+  weibo: 'Weibo',
+  x: 'X',
+  facebook: 'Facebook',
+  instagram: 'Instagram',
+  youtube: 'YouTube',
+}
+const socialNameZh: Record<string, string> = { ...socialName, wechat: '微信', weibo: '微博' }
+
 export async function Footer({ locale }: { locale: Locale }) {
   const [footer, s] = await Promise.all([getFooter(locale), getSettings(locale)])
   const t = getDictionary(locale)
@@ -13,7 +24,9 @@ export async function Footer({ locale }: { locale: Locale }) {
     s.legalName,
     s.placeOfRegistration ? `${t.footer.registered}: ${s.placeOfRegistration}` : null,
     s.companyNumber ? `${t.footer.companyNo}: ${s.companyNumber}` : null,
-    s.registeredOffice ? `${t.footer.registeredOffice}: ${s.registeredOffice.replace(/\n+/g, ', ')}` : null,
+    s.registeredOffice
+      ? `${t.footer.registeredOffice}: ${s.registeredOffice.replace(/\n+/g, ', ')}`
+      : null,
     s.vatNumber ? `${t.footer.vat}: ${s.vatNumber}` : null,
   ].filter(Boolean)
 
@@ -62,6 +75,23 @@ export async function Footer({ locale }: { locale: Locale }) {
                 ))}
                 {s.email && <a href={`mailto:${s.email}`}>{s.email}</a>}
               </address>
+              {!!s.social?.length && (
+                <ul className="site-footer__social">
+                  {s.social.map((x, i) => (
+                    <li key={i}>
+                      {/^https?:\/\//.test(x.url) ? (
+                        <a href={x.url} target="_blank" rel="noopener noreferrer">
+                          {(locale === 'zh' ? socialNameZh : socialName)[x.platform]}
+                        </a>
+                      ) : (
+                        <span>
+                          {(locale === 'zh' ? socialNameZh : socialName)[x.platform]}: {x.url}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
         )}
@@ -84,7 +114,9 @@ export async function Footer({ locale }: { locale: Locale }) {
             </ul>
           )}
         </div>
-        {disclosure.length > 1 && <p className="site-footer__disclosure">{disclosure.join(' · ')}</p>}
+        {disclosure.length > 1 && (
+          <p className="site-footer__disclosure">{disclosure.join(' · ')}</p>
+        )}
       </div>
     </footer>
   )

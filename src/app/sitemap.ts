@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { getPayloadClient } from '@/lib/payload'
 import { pathFor } from '@/lib/links'
+import { htmlLang } from '@/lib/locales'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,7 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const doc of res.docs as { slug?: string; updatedAt: string }[]) {
       const en = `${base}${pathFor(collection, doc.slug, 'en')}`
       const zh = `${base}${pathFor(collection, doc.slug, 'zh')}`
-      const alternates = { languages: { 'en-GB': en, 'zh-Hans': zh } }
+      const alternates = { languages: { [htmlLang.en]: en, [htmlLang.zh]: zh, 'x-default': en } }
       entries.push({ url: en, lastModified: doc.updatedAt, alternates })
       entries.push({ url: zh, lastModified: doc.updatedAt, alternates })
     }

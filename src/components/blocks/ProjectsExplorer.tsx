@@ -20,13 +20,24 @@ type T = {
   allCountries: string
   allStatuses: string
   noProjects: string
+  projectsComingSoon: string
+  clearFilters: string
+  statusLabel: string
   status: Record<string, string>
   sector: string
   country: string
   viewProject: string
 }
 
-export function ProjectsExplorer({ projects, showFilters, t }: { projects: ProjectCard[]; showFilters: boolean; t: T }) {
+export function ProjectsExplorer({
+  projects,
+  showFilters,
+  t,
+}: {
+  projects: ProjectCard[]
+  showFilters: boolean
+  t: T
+}) {
   const [sector, setSector] = useState('')
   const [country, setCountry] = useState('')
   const [status, setStatus] = useState('')
@@ -36,18 +47,23 @@ export function ProjectsExplorer({ projects, showFilters, t }: { projects: Proje
     projects.forEach((p) => p.sector && m.set(p.sector.id, p.sector.title))
     return [...m.entries()]
   }, [projects])
-  const countries = useMemo(() => [...new Set(projects.map((p) => p.country).filter(Boolean))].sort(), [projects])
+  const countries = useMemo(
+    () => [...new Set(projects.map((p) => p.country).filter(Boolean))].sort(),
+    [projects],
+  )
   const statuses = useMemo(() => [...new Set(projects.map((p) => p.status))], [projects])
 
   const visible = projects.filter(
     (p) =>
-      (!sector || p.sector?.id === sector) && (!country || p.country === country) && (!status || p.status === status),
+      (!sector || p.sector?.id === sector) &&
+      (!country || p.country === country) &&
+      (!status || p.status === status),
   )
 
   return (
     <>
       {showFilters && (
-        <div className="filters" role="group">
+        <div className="filters" role="group" aria-label={t.sector}>
           <label className="select">
             <span className="visually-hidden">{t.sector}</span>
             <select value={sector} onChange={(e) => setSector(e.target.value)}>
@@ -69,7 +85,7 @@ export function ProjectsExplorer({ projects, showFilters, t }: { projects: Proje
             </select>
           </label>
           <label className="select">
-            <span className="visually-hidden">Status</span>
+            <span className="visually-hidden">{t.statusLabel}</span>
             <select value={status} onChange={(e) => setStatus(e.target.value)}>
               <option value="">{t.allStatuses}</option>
               {statuses.map((s) => (
@@ -81,8 +97,23 @@ export function ProjectsExplorer({ projects, showFilters, t }: { projects: Proje
           </label>
         </div>
       )}
-      {visible.length === 0 ? (
-        <p className="empty-note">{t.noProjects}</p>
+      {projects.length === 0 ? (
+        <p className="empty-note">{t.projectsComingSoon}</p>
+      ) : visible.length === 0 ? (
+        <div className="empty-note">
+          <p>{t.noProjects}</p>
+          <button
+            type="button"
+            className="link-arrow link-arrow--button"
+            onClick={() => {
+              setSector('')
+              setCountry('')
+              setStatus('')
+            }}
+          >
+            <span>{t.clearFilters}</span>
+          </button>
+        </div>
       ) : (
         <ul className="cards" aria-live="polite">
           {visible.map((p) => (
@@ -101,7 +132,9 @@ export function ProjectsExplorer({ projects, showFilters, t }: { projects: Proje
                 </div>
                 <div className="card__body">
                   <p className="card__meta">
-                    <span className={`status status--${p.status}`}>{t.status[p.status] ?? p.status}</span>
+                    <span className={`status status--${p.status}`}>
+                      {t.status[p.status] ?? p.status}
+                    </span>
                     {[p.country, p.year].filter(Boolean).join(' · ')}
                   </p>
                   <h3 className="card__title">{p.title}</h3>

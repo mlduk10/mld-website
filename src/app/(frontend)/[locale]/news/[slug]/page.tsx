@@ -7,6 +7,7 @@ import { getDictionary } from '@/lib/dictionary'
 import { isLocale } from '@/lib/locales'
 import { buildMetadata } from '@/lib/metadata'
 import { getBySlug, isDraft } from '@/lib/payload'
+import { breadcrumbs, JsonLd, newsArticle } from '@/lib/structuredData'
 
 type Params = Promise<{ locale: string; slug: string }>
 export const revalidate = 3600
@@ -22,6 +23,9 @@ export async function generateMetadata({ params }: { params: Params }) {
     title: doc.seo?.title || doc.title,
     description: doc.seo?.description || doc.excerpt,
     image: doc.seo?.image || doc.cover,
+    type: 'article',
+    publishedTime: doc.publishedDate,
+    modifiedTime: doc.updatedAt,
   })
 }
 
@@ -41,11 +45,29 @@ export default async function NewsPage({ params }: { params: Params }) {
         lead={doc.excerpt}
         image={doc.cover}
       />
-      <section className="section">
+      <section className="section tone-default">
         <div className="container container-narrow">
           <RichText data={doc.body} className="prose--large" />
         </div>
       </section>
+      <JsonLd
+        data={[
+          newsArticle({
+            title: doc.title,
+            description: doc.excerpt,
+            path: `/${locale}/news/${doc.slug}`,
+            published: doc.publishedDate,
+            modified: doc.updatedAt,
+            image: doc.cover,
+            locale,
+          }),
+          breadcrumbs([
+            { name: t.home, path: `/${locale}` },
+            { name: t.news, path: `/${locale}/news` },
+            { name: doc.title, path: `/${locale}/news/${doc.slug}` },
+          ]),
+        ]}
+      />
     </article>
   )
 }

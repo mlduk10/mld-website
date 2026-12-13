@@ -1,10 +1,21 @@
-# One-off: load the starting content into the production database.
+# Load the starting content into the production database.
 # Run it from GitHub → Actions → "Seed production content" → Run workflow.
-# It does nothing if the database already contains pages.
+#   "Load starting content": does nothing if the database already contains pages.
+#   "Refresh website copy": rewrites the pages, sectors and menus with the copy in src/seed,
+#     keeping news, projects, team, enquiries, users, images and the contact and legal details.
+#     Edits made to those pages in the admin are replaced.
 name: Seed production content
 
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: What to do
+        type: choice
+        default: Load starting content
+        options:
+          - Load starting content
+          - Refresh website copy
 
 jobs:
   seed:
@@ -27,4 +38,8 @@ jobs:
       - name: Apply database migrations
         run: pnpm migrate
       - name: Load starting content
+        if: inputs.mode != 'Refresh website copy'
         run: pnpm seed
+      - name: Refresh website copy
+        if: inputs.mode == 'Refresh website copy'
+        run: pnpm seed -- --refresh-copy

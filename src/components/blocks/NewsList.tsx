@@ -3,7 +3,7 @@ import { getDictionary } from '@/lib/dictionary'
 import { pathFor } from '@/lib/links'
 import type { Locale } from '@/lib/locales'
 import { getNews } from '@/lib/payload'
-import { Media } from '../Media'
+import { isMedia, Media } from '../Media'
 import type { BlockOf } from './types'
 import { Section, SectionHead } from './Section'
 
@@ -26,9 +26,11 @@ export async function NewsList({ block, locale }: { block: BlockOf<'newsList'>; 
             {news.map((n) => (
               <li key={n.id} data-reveal>
                 <Link href={pathFor('news', n.slug, locale)} className="card">
-                  <div className="card__media">
-                    <Media resource={n.cover} sizes="(min-width: 1068px) 33vw, 100vw" size="card" />
-                  </div>
+                  {isMedia(n.cover) && (
+                    <div className="card__media">
+                      <Media resource={n.cover} sizes="(min-width: 1068px) 33vw, 100vw" size="card" />
+                    </div>
+                  )}
                   <div className="card__body">
                     <p className="card__meta">
                       <time dateTime={n.publishedDate}>{formatDate(n.publishedDate, locale)}</time>

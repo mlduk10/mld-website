@@ -8,8 +8,17 @@ import { ProjectsExplorer, type ProjectCard } from './ProjectsExplorer'
 import type { BlockOf } from './types'
 import { Section, SectionHead } from './Section'
 
-export async function ProjectsList({ block, locale }: { block: BlockOf<'projects'>; locale: Locale }) {
-  const projects = await getProjects(locale, { featuredOnly: !!block.featuredOnly, limit: block.limit ?? 12 })
+export async function ProjectsList({
+  block,
+  locale,
+}: {
+  block: BlockOf<'projects'>
+  locale: Locale
+}) {
+  const projects = await getProjects(locale, {
+    featuredOnly: !!block.featuredOnly,
+    limit: block.limit ?? 12,
+  })
   const t = getDictionary(locale)
   const cards: ProjectCard[] = projects.map((p) => {
     const img = isMedia(p.heroImage) ? (p.heroImage as MediaDoc) : null
@@ -45,6 +54,9 @@ export async function ProjectsList({ block, locale }: { block: BlockOf<'projects
             allCountries: t.allCountries,
             allStatuses: t.allStatuses,
             noProjects: t.noProjects,
+            projectsComingSoon: t.projectsComingSoon,
+            clearFilters: t.clearFilters,
+            statusLabel: t.statusLabel,
             status: t.status,
             sector: t.sector,
             country: t.country,

@@ -10,6 +10,7 @@ import { pathFor } from '@/lib/links'
 import { isLocale } from '@/lib/locales'
 import { buildMetadata } from '@/lib/metadata'
 import { getBySlug, getProjects, getSectors, isDraft } from '@/lib/payload'
+import { breadcrumbs, JsonLd } from '@/lib/structuredData'
 
 type Params = Promise<{ locale: string; slug: string }>
 export const revalidate = 3600
@@ -35,7 +36,9 @@ export default async function SectorPage({ params }: { params: Params }) {
   if (!doc) notFound()
   const t = getDictionary(locale)
   const [projects, sectors] = await Promise.all([getProjects(locale), getSectors(locale)])
-  const related = projects.filter((p) => (typeof p.sector === 'object' ? p.sector?.id : p.sector) === doc.id)
+  const related = projects.filter(
+    (p) => (typeof p.sector === 'object' ? p.sector?.id : p.sector) === doc.id,
+  )
   const idx = sectors.findIndex((s) => s.id === doc.id)
   const next = sectors.length > 1 ? sectors[(idx + 1) % sectors.length] : null
 
@@ -49,7 +52,7 @@ export default async function SectorPage({ params }: { params: Params }) {
         lead={doc.summary}
         image={doc.heroImage}
       />
-      <section className="section">
+      <section className="section tone-default">
         <div className="container container-narrow">
           <RichText data={doc.body} className="prose--large" />
         </div>
@@ -69,12 +72,12 @@ export default async function SectorPage({ params }: { params: Params }) {
         </section>
       )}
       {!!doc.gallery?.length && (
-        <section className="section">
-          <GalleryStrip images={doc.gallery as unknown[]} />
+        <section className="section tone-default">
+          <GalleryStrip images={doc.gallery as unknown[]} label={t.gallery} />
         </section>
       )}
       {related.length > 0 && (
-        <section className="section">
+        <section className="section tone-default">
           <div className="container">
             <h2 className="section-title section-title--start">{t.relatedProjects}</h2>
             <ul className="index-list">
@@ -83,7 +86,9 @@ export default async function SectorPage({ params }: { params: Params }) {
                   <Link href={pathFor('projects', p.slug, locale)}>
                     <span className="index-list__num">{String(i + 1).padStart(2, '0')}</span>
                     <span className="index-list__title">{p.title}</span>
-                    <span className="index-list__text">{[p.country, p.year].filter(Boolean).join(' · ')}</span>
+                    <span className="index-list__text">
+                      {[p.country, p.year].filter(Boolean).join(' · ')}
+                    </span>
                     <Chevron className="index-list__icon" />
                   </Link>
                 </li>
@@ -95,13 +100,20 @@ export default async function SectorPage({ params }: { params: Params }) {
       {next && next.id !== doc.id && (
         <Link href={pathFor('sectors', next.slug, locale)} className="next-link">
           <span className="container">
-            <span className="eyebrow">{t.learnMore}</span>
+            <span className="eyebrow">{t.nextSector}</span>
             <span className="next-link__title">
               {next.title} <Chevron />
             </span>
           </span>
         </Link>
       )}
+      <JsonLd
+        data={breadcrumbs([
+          { name: t.home, path: `/${locale}` },
+          { name: t.backToSectors, path: `/${locale}/what-we-do` },
+          { name: doc.title, path: pathFor('sectors', doc.slug, locale) },
+        ])}
+      />
     </article>
   )
 }

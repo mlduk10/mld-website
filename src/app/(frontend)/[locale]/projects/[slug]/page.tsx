@@ -8,6 +8,7 @@ import { pathFor } from '@/lib/links'
 import { isLocale } from '@/lib/locales'
 import { buildMetadata } from '@/lib/metadata'
 import { getBySlug, isDraft } from '@/lib/payload'
+import { breadcrumbs, JsonLd } from '@/lib/structuredData'
 import Link from 'next/link'
 
 type Params = Promise<{ locale: string; slug: string }>
@@ -41,7 +42,12 @@ export default async function ProjectPage({ params }: { params: Params }) {
     ...(doc.location ? [{ label: t.location, value: doc.location }] : []),
     ...(doc.year ? [{ label: t.year, value: doc.year }] : []),
     ...(sector
-      ? [{ label: t.sector, value: <Link href={pathFor('sectors', sector.slug, locale)}>{sector.title}</Link> }]
+      ? [
+          {
+            label: t.sector,
+            value: <Link href={pathFor('sectors', sector.slug, locale)}>{sector.title}</Link>,
+          },
+        ]
       : []),
     ...(doc.client ? [{ label: t.client, value: doc.client }] : []),
     ...(doc.facts ?? []).map((f) => ({ label: f.label, value: f.value })),
@@ -56,13 +62,13 @@ export default async function ProjectPage({ params }: { params: Params }) {
         lead={doc.summary}
         image={doc.heroImage}
       />
-      <section className="section">
+      <section className="section tone-default">
         <div className="container project-layout">
           <dl className="facts">
             {facts.map((f, i) =>
               f.label === 'status' ? (
                 <div key={i}>
-                  <dt className="visually-hidden">Status</dt>
+                  <dt className="visually-hidden">{t.statusLabel}</dt>
                   <dd>
                     <span className={`status status--${doc.status}`}>{f.value}</span>
                   </dd>
@@ -83,9 +89,16 @@ export default async function ProjectPage({ params }: { params: Params }) {
           <div className="container">
             <h2 className="section-title section-title--start">{t.gallery}</h2>
           </div>
-          <GalleryStrip images={doc.gallery as unknown[]} />
+          <GalleryStrip images={doc.gallery as unknown[]} label={t.gallery} />
         </section>
       )}
+      <JsonLd
+        data={breadcrumbs([
+          { name: t.home, path: `/${locale}` },
+          { name: t.projects, path: `/${locale}/projects` },
+          { name: doc.title, path: pathFor('projects', doc.slug, locale) },
+        ])}
+      />
     </article>
   )
 }

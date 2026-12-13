@@ -48,6 +48,11 @@ pnpm dev                      # http://localhost:3000  ·  admin: http://localho
 If no admin user exists, `/studio` asks you to create one; the first account is always an administrator.
 To create one during seeding instead, set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`.
 
+To update the wording of an existing site to the copy in `src/seed` without wiping it, run
+`pnpm seed -- --refresh-copy` (on Vercel: GitHub → Actions → *Seed production content* → *Refresh website copy*).
+This rewrites the pages, sectors and menus, and keeps news, projects, team members, enquiries, users, images and
+the contact and legal details in Settings. Changes made to those pages in the admin are replaced.
+
 Other commands: `pnpm test` (unit tests), `pnpm generate:types` (after changing collections),
 `pnpm migrate:create <name>` (after changing collections, before deploying).
 

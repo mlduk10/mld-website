@@ -19,7 +19,8 @@ export async function generateMetadata({ params }: { params: Params }) {
   return buildMetadata({
     locale,
     path: page.slug === 'home' ? '' : `/${page.slug}`,
-    title: page.slug === 'home' ? page.seo?.title : page.seo?.title || page.title,
+    title: page.seo?.title || (page.slug === 'home' ? null : page.title),
+    absoluteTitle: page.slug === 'home',
     description: page.seo?.description,
     image: page.seo?.image,
   })

@@ -1,11 +1,18 @@
-import { aboutIntro, africaText, ceoQuote } from './content'
+import { aboutIntro, africaText, ceoQuote, homeIntro } from './content'
 import { b, rt } from './helpers'
 
 /** A link to another CMS document, resolved to an id by the seed script. */
-export const ref = (collection: 'pages' | 'sectors', slug: string) => ({ __ref: { collection, slug } })
+export const ref = (collection: 'pages' | 'sectors', slug: string) => ({
+  __ref: { collection, slug },
+})
 export const img = (key: string) => ({ __img: key })
 
-const link = (label: ReturnType<typeof b>, collection: 'pages' | 'sectors', slug: string, appearance = 'link') => ({
+const link = (
+  label: ReturnType<typeof b>,
+  collection: 'pages' | 'sectors',
+  slug: string,
+  appearance = 'link',
+) => ({
   label,
   type: 'internal',
   reference: ref(collection, slug),
@@ -18,25 +25,28 @@ export const pages = [
     slug: 'home',
     title: b('Home', '首页'),
     seo: {
-      title: b('MLD – Sustainable technology connecting the UK, China and the world', 'MLD – 连接英国、中国与世界的可持续技术'),
+      title: b(
+        'MLD Star Chain Cloud Technology (UK) | Sustainable technology',
+        'MLD星链云科技（英国）有限公司 | 可持续技术解决方案',
+      ),
       description: b(
-        'MLD Star Chain Cloud Technology (UK) Co., Ltd is a London-based company delivering sustainable energy, infrastructure and technology solutions with partners in the UK, China and worldwide.',
-        'MLD星链云科技（英国）有限公司总部位于伦敦，携手英国、中国及全球合作伙伴，提供可持续能源、基础设施与技术解决方案。',
+        'London-based sustainable technology company connecting the UK, China and global partners in solar, energy grids, cloud, telecoms, water and electric vehicles.',
+        '总部位于伦敦的可持续技术公司，连接英国、中国与全球合作伙伴，业务涵盖太阳能、电网、云科技、网络通讯、水处理与电动汽车。',
       ),
     },
     layout: [
       {
         blockType: 'hero',
         layout: 'cover',
-        eyebrow: b('MLD Star Chain Cloud Technology', 'MLD星链云科技'),
+        eyebrow: b('MLD Star Chain Cloud Technology (UK)', 'MLD星链云科技（英国）'),
         heading: b('Powering a greener future.', '推动绿色未来。'),
         subheading: b(
-          'Sustainable technology connecting the UK, China and partners around the world.',
+          'Sustainable technology connecting the UK, China and partners worldwide.',
           '以可持续技术，连接英国、中国与全球合作伙伴。',
         ),
         links: [
-          link(b('What we do', '业务领域'), 'pages', 'what-we-do', 'button'),
-          link(b('About MLD', '关于 MLD'), 'pages', 'about'),
+          link(b('Explore what we do', '了解业务领域'), 'pages', 'what-we-do', 'button'),
+          link(b('About MLD', '关于MLD'), 'pages', 'about'),
         ],
         image: img('solarHero'),
         tone: 'default',
@@ -45,7 +55,7 @@ export const pages = [
         blockType: 'richText',
         eyebrow: b('About us', '关于我们'),
         heading: b('Integrity and pragmatism. Unity of purpose.', '诚信务实，方向一致。'),
-        content: aboutIntro,
+        content: homeIntro,
         width: 'narrow',
         tone: 'default',
       },
@@ -56,10 +66,15 @@ export const pages = [
           {
             eyebrow: b('Solar and storage', '太阳能与储能'),
             title: b('Clean power, stored and ready.', '清洁电力，储备就绪。'),
-            text: b('High-efficiency modules, integrated storage and smart charging.', '高效组件、集成储能与智能充电。'),
+            text: b(
+              'High-efficiency modules, integrated storage and smart charging.',
+              '高效组件、集成储能与智能充电。',
+            ),
             image: img('solarCity'),
             textColour: 'light',
-            links: [link(b('Learn more', '了解更多'), 'sectors', 'solar-energy')],
+            links: [
+              link(b('Explore solar and storage', '了解太阳能与储能'), 'sectors', 'solar-energy'),
+            ],
           },
           {
             eyebrow: b('Infrastructure', '基础设施'),
@@ -67,52 +82,65 @@ export const pages = [
             text: b('Building and upgrading national energy grids.', '建设和升级国家电网。'),
             image: img('offshoreWind'),
             textColour: 'light',
-            links: [link(b('Learn more', '了解更多'), 'sectors', 'infrastructure')],
+            links: [
+              link(b('Explore infrastructure', '了解基础设施建设'), 'sectors', 'infrastructure'),
+            ],
           },
         ],
       },
       {
         blockType: 'sectors',
         eyebrow: b('What we do', '业务领域'),
-        heading: b('Six areas. One direction.', '六大领域，方向一致。'),
+        heading: b('Six sectors. One direction.', '六大领域，方向一致。'),
         intro: b(
-          'From solar energy to smart mobility, our work is focused on technology that reduces emissions and improves lives.',
-          '从太阳能到智能出行，我们专注于减少排放、改善民生的技术。',
+          'Every area of our work focuses on technology that reduces emissions and protects the environment.',
+          '我们的每一项业务都聚焦于减少排放、保护环境的技术。',
         ),
         style: 'tiles',
         tone: 'default',
       },
       {
         blockType: 'stats',
-        heading: b('MLD at a glance', 'MLD 概览'),
+        heading: b('MLD at a glance', 'MLD概览'),
         items: [
-          { value: b('2022', '2022'), label: b('Founded in London', '在伦敦成立') },
-          { value: b('2012', '2012'), label: b('MP Express Telecom founded in London', 'MP Express Telecom 于伦敦创立') },
+          { value: b('2022', '2022'), label: b('Year MLD was founded', 'MLD成立年份') },
           { value: b('6', '6'), label: b('Sectors of activity', '业务领域') },
-          { value: b('3', '3'), label: b('Continents of focus: Europe, the Americas and Africa', '重点大洲：欧洲、美洲、非洲') },
+          {
+            value: b('3', '3'),
+            label: b(
+              'Regions of focus: Europe, the Americas and Africa',
+              '重点地区：欧洲、美洲、非洲',
+            ),
+          },
+          {
+            value: b('2012', '2012'),
+            label: b('Year MP Express Telecom was founded', 'MP Express Telecom创立年份'),
+          },
         ],
         tone: 'muted',
       },
-      ceoQuote,
       {
         blockType: 'split',
         eyebrow: b('Projects', '项目'),
-        heading: b('Partnering with Africa on energy and infrastructure.', '携手非洲，共建能源与基础设施。'),
+        heading: b(
+          'Energy and infrastructure partnerships in Africa.',
+          '携手非洲，共建能源与基础设施。',
+        ),
         body: b(rt(africaText.en), rt(africaText.zh)),
-        links: [link(b('See our projects', '查看项目'), 'pages', 'projects')],
-        image: img('solarPark'),
+        links: [link(b('View our projects', '查看项目'), 'pages', 'projects')],
+        image: img('globalNetwork'),
         imagePosition: 'left',
-        tone: 'muted',
+        tone: 'default',
       },
       {
         blockType: 'cta',
-        heading: b('Let’s build what’s next, together.', '携手共建未来。'),
+        heading: b('Let’s build a greener future together.', '携手共建绿色未来。'),
         intro: b(
-          'Whether you are a government, investor or technology partner, we would be glad to hear from you.',
+          'Governments, investors and technology partners: we would be glad to hear from you.',
           '无论您是政府机构、投资方还是技术合作伙伴，我们都期待与您交流。',
         ),
         links: [link(b('Contact us', '联系我们'), 'pages', 'contact', 'button')],
-        tone: 'default',
+        tone: 'muted',
       },
     ],
   },
@@ -122,17 +150,17 @@ export const pages = [
     slug: 'about',
     title: b('About', '关于我们'),
     seo: {
-      title: b('About MLD', '关于 MLD'),
+      title: b('About us', '关于我们'),
       description: b(
-        'Founded in London in 2022, MLD connects the UK, China and global partners to tackle climate change and environmental issues.',
-        'MLD于2022年在伦敦成立，连接英国、中国及全球合作伙伴，共同应对气候变化和环境问题。',
+        'Founded in 2022 by Mrs Xue Haiping and Mr Zhang Min, MLD is a UK-based sustainable technology company connecting the UK, China and global partners.',
+        'MLD由薛海平女士与张敏先生于2022年创立，是一家总部位于英国的可持续技术公司，连接英国、中国与全球合作伙伴。',
       ),
     },
     layout: [
       {
         blockType: 'hero',
         layout: 'stacked',
-        eyebrow: b('About MLD', '关于 MLD'),
+        eyebrow: b('About MLD', '关于MLD'),
         heading: b('Connecting the UK, China and the world.', '连接英国、中国与世界。'),
         subheading: b(
           'A UK-based company dedicated to sustainable technology solutions.',
@@ -143,6 +171,8 @@ export const pages = [
       },
       {
         blockType: 'richText',
+        eyebrow: b('Who we are', '公司简介'),
+        heading: b('Based in the UK. Working with the world.', '立足英国，携手全球。'),
         content: aboutIntro,
         width: 'narrow',
         tone: 'default',
@@ -150,15 +180,15 @@ export const pages = [
       {
         blockType: 'split',
         anchor: 'our-story',
-        eyebrow: b('Our story', '我们的故事'),
+        eyebrow: b('Our story', '发展历程'),
         heading: b('Founded on 9 September 2022.', '成立于2022年9月9日。'),
         body: b(
-          rt(`MLD Star Chain Cloud Technology (UK) Co., Ltd was established by Mrs Xue Haiping (Managing Director) and Mr Zhang Min (CEO). The company is built on the foundation of an expert UK international telecommunications network team, integrating advanced technological resources from world-renowned educational institutions.
+          rt(`MLD Star Chain Cloud Technology (UK) Co., Ltd was founded by Mrs Xue Haiping (Managing Director) and Mr Zhang Min (Chief Executive Officer). The company is built on an expert UK international telecommunications network team and integrates advanced technology resources from world-renowned educational institutions.
 
-Our mission is to leverage these resources to strengthen partnerships and carry out infrastructure projects across Europe, the Americas and Africa, particularly in national power grids, healthcare and public infrastructure.`),
-          rt(`MLD星链云科技（英国）有限公司于2022年9月9日成立，由薛海平女士（董事总经理）和张敏先生（首席执行官）共同创办。公司基于英国国际电信网络专家团队，整合了来自世界知名教育机构的先进技术资源。
+We use these resources to strengthen partnerships and carry out infrastructure projects across Europe, the Americas and Africa, particularly in national power grids, healthcare and public infrastructure.`),
+          rt(`MLD星链云科技（英国）有限公司由薛海平女士（董事总经理）和张敏先生（首席执行官）共同创办。公司依托英国国际电信网络专家团队，整合世界知名教育机构的先进技术资源。
 
-我们的使命是利用这些资源加强合作伙伴关系，开展覆盖欧洲、美洲和非洲的基础设施项目，尤其是在国家电网、医疗保健和公共基础设施领域。`),
+我们以这些资源加强合作伙伴关系，在欧洲、美洲和非洲开展基础设施项目，尤其是国家电网、医疗卫生和公共基础设施领域。`),
         ),
         image: img('shanghai'),
         imagePosition: 'right',
@@ -169,12 +199,12 @@ Our mission is to leverage these resources to strengthen partnerships and carry 
         eyebrow: b('UK–China cooperation', '中英合作'),
         heading: b('Mutual benefit, in both directions.', '双向互利，合作共赢。'),
         body: b(
-          rt(`The Belt and Road Initiative has presented new opportunities for overseas Chinese. MLD aims to introduce advanced British technology to China while helping Chinese companies to “go global”, achieving mutual benefits.
+          rt(`The Belt and Road Initiative has created new opportunities for overseas Chinese. MLD introduces advanced British technology to China and helps Chinese companies to “go global”, for mutual benefit. We actively promote cooperation between China and the UK in environmental technology.
 
-The company actively promotes cooperation between China and the UK in environmental technology. Our CEO believes that overseas Chinese businesspeople should fully leverage their networks and business experience to contribute to the Belt and Road Initiative.`),
-          rt(`“一带一路”倡议为海外华人提供了新的机遇。MLD希望将英国先进技术引入国内，同时帮助中国企业“走出去”，实现互利共赢，积极推动中英两国在环保技术领域的合作。
+Our Chief Executive believes overseas Chinese businesspeople should make full use of their networks and business experience to contribute to the Belt and Road Initiative.`),
+          rt(`“一带一路”倡议为海外华人带来了新的机遇。MLD致力于将英国先进技术引入中国，同时帮助中国企业“走出去”，实现互利共赢，积极推动中英两国在环保技术领域的合作。
 
-MLD公司CEO认为，海外侨商应充分发挥人脉优势和商业经验，为推动“一带一路”建设贡献力量。`),
+公司首席执行官认为，海外侨商应充分发挥人脉优势和商业经验，为“一带一路”建设贡献力量。`),
         ),
         image: img('globalNetwork'),
         imagePosition: 'left',
@@ -189,28 +219,30 @@ MLD公司CEO认为，海外侨商应充分发挥人脉优势和商业经验，�
             eyebrow: b('Vision', '愿景'),
             title: b('Powering a greener future.', '推动绿色未来。'),
             text: b(
-              'We’re driving innovation in renewable energy, sustainable infrastructure and clean technology to create a world that thrives in harmony with nature. Together, we’re building a future powered by progress, not pollution.',
-              '我们致力于在可再生能源、可持续基础设施和清洁技术领域推动创新，创造一个人与自然和谐共存的世界。携手共进，我们正构建一个由进步驱动、而非污染的未来。',
+              'Innovation in renewable energy, sustainable infrastructure and clean technology, for a world in harmony with nature: a future powered by progress, not pollution.',
+              '在可再生能源、可持续基础设施和清洁技术领域推动创新，创造人与自然和谐共存的世界，构建由进步而非污染驱动的未来。',
             ),
             image: img('solarCity'),
             textColour: 'light',
           },
           {
             eyebrow: b('Mission', '使命'),
-            title: b('Leading the way in solar power.', '引领太阳能领域。'),
+            title: b('Leading the way in solar power.', '引领太阳能发展。'),
             text: b(
-              'Advanced solar energy solutions that combine clean power with battery storage and charging infrastructure, promoting energy independence and reducing reliance on fossil fuels.',
-              '先进的太阳能解决方案，将清洁电力与电池储能和充电基础设施相结合，推动能源独立，减少对化石燃料的依赖。',
+              'Solar solutions that combine clean power with battery storage and charging infrastructure, promoting energy independence and reducing reliance on fossil fuels.',
+              '将清洁太阳能与电池储能和充电基础设施相结合，推动能源独立，减少对化石燃料的依赖。',
             ),
             image: img('offshoreWind'),
             textColour: 'light',
-            links: [link(b('Solar and storage', '太阳能与储能'), 'sectors', 'solar-energy')],
+            links: [
+              link(b('Explore solar and storage', '了解太阳能与储能'), 'sectors', 'solar-energy'),
+            ],
           },
         ],
       },
       {
         blockType: 'cta',
-        heading: b('Meet the people behind MLD.', '认识 MLD 团队。'),
+        heading: b('Meet the people behind MLD.', '认识MLD团队。'),
         links: [
           link(b('Our team', '我们的团队'), 'pages', 'team', 'button'),
           link(b('Contact us', '联系我们'), 'pages', 'contact'),
@@ -227,8 +259,8 @@ MLD公司CEO认为，海外侨商应充分发挥人脉优势和商业经验，�
     seo: {
       title: b('What we do', '业务领域'),
       description: b(
-        'Solar power and storage, infrastructure, cloud technology, telecommunications, wastewater treatment and electric mobility.',
-        '太阳能与储能、基础设施、云科技、网络通讯、废水处理以及电动出行。',
+        'MLD works in six sectors: solar power and storage, infrastructure, cloud technology, telecommunications, wastewater treatment and electric vehicles.',
+        'MLD业务涵盖六大领域：太阳能与储能、基础设施建设、云科技、网络通讯、废水处理与生态修复、电动汽车与智能出行。',
       ),
     },
     layout: [
@@ -238,23 +270,19 @@ MLD公司CEO认为，海外侨商应充分发挥人脉优势和商业经验，�
         eyebrow: b('What we do', '业务领域'),
         heading: b('Technology for a cleaner world.', '以科技守护更清洁的世界。'),
         subheading: b(
-          'Six areas of work, each focused on reducing emissions and improving lives.',
-          '六大业务领域，致力于减少排放、改善民生。',
+          'Six sectors, each focused on reducing emissions and protecting the environment.',
+          '六大业务领域，聚焦减少排放与保护环境。',
         ),
         tone: 'default',
       },
       { blockType: 'sectors', style: 'tiles', tone: 'default' },
       {
-        blockType: 'sectors',
-        eyebrow: b('In detail', '详细了解'),
-        heading: b('Explore each sector.', '逐一了解各领域。'),
-        style: 'list',
-        tone: 'default',
-      },
-      {
         blockType: 'cta',
         heading: b('Have a project in mind?', '有合作项目？'),
-        intro: b('Tell us about it. We work with governments, companies and investors.', '欢迎与我们联系。我们与政府、企业及投资方开展合作。'),
+        intro: b(
+          'Tell us about it and we will be glad to discuss how we can work together.',
+          '欢迎与我们联系，共同探讨合作方式。',
+        ),
         links: [link(b('Contact us', '联系我们'), 'pages', 'contact', 'button')],
         tone: 'muted',
       },
@@ -266,15 +294,18 @@ MLD公司CEO认为，海外侨商应充分发挥人脉优势和商业经验，�
     slug: 'projects',
     title: b('Projects', '项目'),
     seo: {
-      title: b('Projects', '项目'),
-      description: b(africaText.en, africaText.zh),
+      title: b('Projects', '项目案例'),
+      description: b(
+        'MLD’s energy and infrastructure projects, including cooperation projects with several African countries, some of which have been completed.',
+        'MLD的能源与基础设施项目，包括与非洲多国开展的合作项目，部分项目已圆满完成。',
+      ),
     },
     layout: [
       {
         blockType: 'hero',
         layout: 'text',
         eyebrow: b('Projects', '项目'),
-        heading: b('Delivering on the ground.', '扎根一线，务实推进。'),
+        heading: b('Energy and infrastructure projects.', '能源与基础设施项目。'),
         subheading: africaText,
         tone: 'default',
       },
@@ -291,23 +322,40 @@ MLD公司CEO认为，海外侨商应充分发挥人脉优势和商业经验，�
   // ---------------------------------------------------------------- Team
   {
     slug: 'team',
-    title: b('Our Team', '我们的团队'),
-    seo: { title: b('Our Team', '我们的团队') },
+    title: b('Our team', '我们的团队'),
+    seo: {
+      title: b('Our team', '我们的团队'),
+      description: b(
+        'The team behind MLD Star Chain Cloud Technology (UK) Co., Ltd, built on an expert UK international telecommunications network team.',
+        'MLD星链云科技（英国）有限公司的团队，依托英国国际电信网络专家团队。',
+      ),
+    },
     layout: [
       {
         blockType: 'hero',
         layout: 'text',
-        eyebrow: b('Our Team', '我们的团队'),
-        heading: b('The people behind MLD.', 'MLD 的团队。'),
+        eyebrow: b('Our team', '我们的团队'),
+        heading: b('The people behind MLD.', 'MLD团队。'),
         subheading: b(
-          'Built on an expert UK international telecommunications team, with partners across education, energy and industry.',
-          '依托英国国际电信网络专家团队，与教育、能源及产业界伙伴紧密合作。',
+          'Built on an expert UK international telecommunications network team, with technology resources from world-renowned educational institutions.',
+          '依托英国国际电信网络专家团队，整合世界知名教育机构的技术资源。',
         ),
         tone: 'default',
       },
-      { blockType: 'team', group: 'leadership', heading: b('Leadership', '管理层'), tone: 'default' },
+      {
+        blockType: 'team',
+        group: 'leadership',
+        heading: b('Leadership', '管理层'),
+        tone: 'default',
+      },
       { blockType: 'team', group: 'team', heading: b('Team', '团队成员'), tone: 'default' },
       { blockType: 'team', group: 'advisers', heading: b('Advisers', '顾问'), tone: 'default' },
+      {
+        blockType: 'cta',
+        heading: b('Work with us.', '与我们合作。'),
+        links: [link(b('Contact us', '联系我们'), 'pages', 'contact', 'button')],
+        tone: 'muted',
+      },
     ],
   },
 
@@ -315,13 +363,19 @@ MLD公司CEO认为，海外侨商应充分发挥人脉优势和商业经验，�
   {
     slug: 'news',
     title: b('News', '新闻'),
-    seo: { title: b('News', '新闻') },
+    seo: {
+      title: b('News', '新闻动态'),
+      description: b(
+        'News and updates from MLD Star Chain Cloud Technology (UK) Co., Ltd.',
+        'MLD星链云科技（英国）有限公司的新闻与最新动态。',
+      ),
+    },
     layout: [
       {
         blockType: 'hero',
         layout: 'text',
         eyebrow: b('News', '新闻'),
-        heading: b('Latest from MLD.', 'MLD 最新动态。'),
+        heading: b('Latest from MLD.', 'MLD最新动态。'),
         tone: 'default',
       },
       { blockType: 'newsList', limit: 24, tone: 'default' },
@@ -334,7 +388,10 @@ MLD公司CEO认为，海外侨商应充分发挥人脉优势和商业经验，�
     title: b('Contact', '联系我们'),
     seo: {
       title: b('Contact us', '联系我们'),
-      description: b('Get in touch with MLD in London.', '与位于伦敦的 MLD 取得联系。'),
+      description: b(
+        'Contact MLD Star Chain Cloud Technology at 11 Little Newport Street, London WC2H 7JJ, or send an enquiry about partnerships and projects.',
+        '联系MLD星链云科技：英国伦敦11 Little Newport Street，邮编WC2H 7JJ。欢迎垂询合作与项目事宜。',
+      ),
     },
     layout: [
       {
@@ -343,16 +400,18 @@ MLD公司CEO认为，海外侨商应充分发挥人脉优势和商业经验，�
         eyebrow: b('Contact us', '联系我们'),
         heading: b('Let’s talk.', '期待与您交流。'),
         subheading: b(
-          'Questions, partnerships or project enquiries. We reply in English or Chinese.',
-          '无论是咨询、合作还是项目洽谈，我们均可使用中文或英文回复。',
+          'Questions, partnerships or project enquiries. Write to us in English or Chinese.',
+          '欢迎垂询、洽谈合作或项目，中英文均可。',
         ),
         tone: 'default',
       },
       {
         blockType: 'contact',
         showForm: true,
-        image: img('towerBridge'),
-        formIntro: b('Send us a message and the right person will get back to you.', '请留下您的信息，我们会安排相关负责人与您联系。'),
+        formIntro: b(
+          'Send us a message and the right person will reply.',
+          '请留下您的信息，我们会安排相关负责人回复。',
+        ),
         tone: 'default',
       },
     ],
@@ -362,8 +421,19 @@ MLD公司CEO认为，海外侨商应充分发挥人脉优势和商业经验，�
   {
     slug: 'privacy',
     title: b('Privacy notice', '隐私声明'),
+    seo: {
+      description: b(
+        'How MLD Star Chain Cloud Technology (UK) Co., Ltd uses personal data collected through this website, and your rights under UK GDPR.',
+        'MLD星链云科技（英国）有限公司如何使用通过本网站收集的个人数据，以及您依据英国GDPR享有的权利。',
+      ),
+    },
     layout: [
-      { blockType: 'hero', layout: 'text', heading: b('Privacy notice', '隐私声明'), tone: 'default' },
+      {
+        blockType: 'hero',
+        layout: 'text',
+        heading: b('Privacy notice', '隐私声明'),
+        tone: 'default',
+      },
       {
         blockType: 'richText',
         width: 'narrow',
@@ -407,9 +477,9 @@ We may update this notice from time to time. The current version is always publi
 
 - **咨询信息：** 当您使用联系表单时，我们会收集您的姓名、电子邮箱和留言内容，以及您自愿提供的单位、电话号码和主题。
 - **偏好设置：** 您选择的语言和外观（浅色或深色）将保存在您的设备上。
-- **技术数据：** 我们的托管服务商会短期保存服务器日志（如 IP 地址和浏览器类型），以保障网站安全。
+- **技术数据：** 我们的托管服务商会短期保存服务器日志（如IP地址和浏览器类型），以保障网站安全。
 
-我们不使用广告或追踪类 Cookie。
+我们不使用广告或追踪类Cookie。
 
 ## 使用目的
 
@@ -439,9 +509,20 @@ We may update this notice from time to time. The current version is always publi
   },
   {
     slug: 'cookies',
-    title: b('Cookie notice', 'Cookie 声明'),
+    title: b('Cookie notice', 'Cookie声明'),
+    seo: {
+      description: b(
+        'The strictly necessary cookies and local storage used by this website. No analytics, advertising or tracking cookies.',
+        '本网站使用的必要Cookie及本地存储说明。本网站不使用分析、广告或追踪类Cookie。',
+      ),
+    },
     layout: [
-      { blockType: 'hero', layout: 'text', heading: b('Cookie notice', 'Cookie 声明'), tone: 'default' },
+      {
+        blockType: 'hero',
+        layout: 'text',
+        heading: b('Cookie notice', 'Cookie声明'),
+        tone: 'default',
+      },
       {
         blockType: 'richText',
         width: 'narrow',
@@ -454,13 +535,13 @@ We may update this notice from time to time. The current version is always publi
 - **payload-token** (cookie, session): used only when signing in to the content management system.
 
 We do not use analytics, advertising or social media tracking cookies. If this changes, we will update this notice and ask for your consent first.`),
-          rt(`本网站仅使用网站正常运行所必需的 Cookie 及类似存储技术，因此不显示同意提示。
+          rt(`本网站仅使用网站正常运行所必需的Cookie及类似存储技术，因此不显示同意提示。
 
 - **mld-locale**（Cookie，12个月）：记住您选择的中文或英文。
 - **mld-theme**（本地存储，直至清除）：记住您选择的浅色或深色外观。
 - **payload-token**（Cookie，会话期间）：仅在登录内容管理系统时使用。
 
-我们不使用分析、广告或社交媒体追踪类 Cookie。如有变化，我们将更新本声明并事先征得您的同意。`),
+我们不使用分析、广告或社交媒体追踪类Cookie。如有变化，我们将更新本声明并事先征得您的同意。`),
         ),
       },
     ],
@@ -468,8 +549,19 @@ We do not use analytics, advertising or social media tracking cookies. If this c
   {
     slug: 'terms',
     title: b('Terms of use', '使用条款'),
+    seo: {
+      description: b(
+        'Terms governing the use of the MLD Star Chain Cloud Technology (UK) Co., Ltd website, under the law of England and Wales.',
+        'MLD星链云科技（英国）有限公司网站的使用条款，受英格兰及威尔士法律管辖。',
+      ),
+    },
     layout: [
-      { blockType: 'hero', layout: 'text', heading: b('Terms of use', '使用条款'), tone: 'default' },
+      {
+        blockType: 'hero',
+        layout: 'text',
+        heading: b('Terms of use', '使用条款'),
+        tone: 'default',
+      },
       {
         blockType: 'richText',
         width: 'narrow',

@@ -7,7 +7,8 @@ import { RevealObserver } from '@/components/Reveal'
 import { themeScript } from '@/components/Theme'
 import { getDictionary } from '@/lib/dictionary'
 import { htmlLang, isLocale, locales } from '@/lib/locales'
-import { isDraft } from '@/lib/payload'
+import { getSettings, isDraft } from '@/lib/payload'
+import { JsonLd, siteGraph } from '@/lib/structuredData'
 import type { Viewport } from 'next'
 
 export const generateStaticParams = () => locales.map((locale) => ({ locale }))
@@ -29,7 +30,7 @@ export default async function LocaleLayout({
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const t = getDictionary(locale)
-  const draft = await isDraft()
+  const [draft, settings] = await Promise.all([isDraft(), getSettings(locale)])
 
   return (
     <html lang={htmlLang[locale]} data-locale={locale} suppressHydrationWarning>
@@ -42,8 +43,7 @@ export default async function LocaleLayout({
         </a>
         {draft && (
           <div className="preview-bar">
-            {t.previewBanner}{' '}
-            {/* Route handler, not a page: a full navigation is intended. */}
+            {t.previewBanner} {/* Route handler, not a page: a full navigation is intended. */}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a href="/next/exit-preview">{t.exitPreview}</a>
           </div>
@@ -52,6 +52,7 @@ export default async function LocaleLayout({
         <main id="main">{children}</main>
         <Footer locale={locale} />
         <RevealObserver />
+        <JsonLd data={siteGraph(settings, locale)} />
       </body>
     </html>
   )

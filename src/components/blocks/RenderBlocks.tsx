@@ -14,8 +14,16 @@ import { TeamList } from './TeamList'
 import { Tiles } from './Tiles'
 import type { LayoutBlock } from './types'
 
-export function RenderBlocks({ blocks, locale }: { blocks: LayoutBlock[] | null | undefined; locale: Locale }) {
+export function RenderBlocks({
+  blocks,
+  locale,
+}: {
+  blocks: LayoutBlock[] | null | undefined
+  locale: Locale
+}) {
   if (!blocks?.length) return null
+  // The first team list on a page shows a short note when nobody is published yet.
+  const firstTeam = blocks.findIndex((b) => b.blockType === 'team')
   return (
     <>
       {blocks.map((block, i) => {
@@ -34,7 +42,7 @@ export function RenderBlocks({ blocks, locale }: { blocks: LayoutBlock[] | null 
           case 'richText':
             return <RichTextBlock key={key} block={block} />
           case 'gallery':
-            return <Gallery key={key} block={block} />
+            return <Gallery key={key} block={block} locale={locale} />
           case 'cta':
             return <CTA key={key} block={block} locale={locale} />
           case 'sectors':
@@ -42,7 +50,9 @@ export function RenderBlocks({ blocks, locale }: { blocks: LayoutBlock[] | null 
           case 'projects':
             return <ProjectsList key={key} block={block} locale={locale} />
           case 'team':
-            return <TeamList key={key} block={block} locale={locale} />
+            return (
+              <TeamList key={key} block={block} locale={locale} showEmptyNote={i === firstTeam} />
+            )
           case 'newsList':
             return <NewsList key={key} block={block} locale={locale} />
           case 'contact':

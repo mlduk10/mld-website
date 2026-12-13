@@ -19,9 +19,22 @@ export async function Header({ locale }: { locale: Locale }) {
       locale={locale}
       items={items}
       siteName={settings.siteName || 'MLD'}
-      logo={logo ? { url: mediaSrc(logo.url!), width: logo.width ?? 100, height: logo.height ?? 70 } : null}
-      logoDark={logoDark ? { url: mediaSrc(logoDark.url!), width: logoDark.width ?? 100, height: logoDark.height ?? 70 } : null}
+      logo={
+        logo
+          ? { url: mediaSrc(logo.url!), width: logo.width ?? 100, height: logo.height ?? 70 }
+          : null
+      }
+      logoDark={
+        logoDark
+          ? {
+              url: mediaSrc(logoDark.url!),
+              width: logoDark.width ?? 100,
+              height: logoDark.height ?? 70,
+            }
+          : null
+      }
       t={{
+        mainNav: t.mainNav,
         menu: t.menu,
         closeMenu: t.closeMenu,
         home: t.home,
