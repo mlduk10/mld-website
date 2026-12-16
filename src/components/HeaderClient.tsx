@@ -63,6 +63,10 @@ export function HeaderClient({ locale, items, brandName, logo, logoDark, t }: Pr
     setShown(true)
     setOpen(true)
   }
+  // Stays on until the closing animation has finished (see globals.css: the bar's blur is off).
+  useEffect(() => {
+    document.documentElement.classList.toggle('menu-shown', shown)
+  }, [shown])
   useEffect(() => {
     document.documentElement.classList.toggle('menu-open', open)
     if (!open) return
