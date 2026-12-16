@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Auto, Moon, Sun } from './Icons'
 
 export type ThemePref = 'light' | 'dark' | 'system'
@@ -37,6 +37,8 @@ type Labels = { theme: string; themeLight: string; themeDark: string; themeSyste
 
 export function ThemeToggle({ labels }: { labels: Labels }) {
   const pref = useSyncExternalStore(subscribe, read, () => 'system' as ThemePref)
+  // The new icon turns in only after a press, never when the page first loads.
+  const [pressed, setPressed] = useState(false)
 
   // Follow the operating system while the preference is "automatic".
   useEffect(() => {
@@ -55,6 +57,7 @@ export function ThemeToggle({ labels }: { labels: Labels }) {
       type="button"
       className="icon-btn"
       onClick={() => {
+        setPressed(true)
         localStorage.setItem(KEY, next)
         apply(next)
         window.dispatchEvent(new Event(EVENT))
@@ -62,7 +65,9 @@ export function ThemeToggle({ labels }: { labels: Labels }) {
       aria-label={`${labels.theme}: ${name[pref]}`}
       title={`${labels.theme}: ${name[pref]}`}
     >
-      {pref === 'light' ? <Sun /> : pref === 'dark' ? <Moon /> : <Auto />}
+      <span key={pref} className={pressed ? 'icon-swap' : undefined} aria-hidden="true">
+        {pref === 'light' ? <Sun /> : pref === 'dark' ? <Moon /> : <Auto />}
+      </span>
     </button>
   )
 }

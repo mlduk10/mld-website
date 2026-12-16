@@ -2,7 +2,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Close, MenuIcon } from './Icons'
 import { LanguageSwitch } from './LanguageSwitch'
 import { ThemeToggle } from './Theme'
@@ -28,20 +28,62 @@ type Props = {
   }
 }
 
+const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
 export function HeaderClient({ locale, items, siteName, logo, logoDark, t }: Props) {
   const [open, setOpen] = useState(false)
+  // The menu stays on screen while it animates closed, then is hidden.
+  const [shown, setShown] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const [pressed, setPressed] = useState(false)
   const pathname = usePathname()
   const [lastPath, setLastPath] = useState(pathname)
-  // Close the mobile menu after navigating.
+  // Close the mobile menu straight away after navigating.
   if (pathname !== lastPath) {
     setLastPath(pathname)
     setOpen(false)
+    setShown(false)
+  }
+  // Closing: the menu shrinks back into the button, then is hidden.
+  const closeMenu = useCallback(() => {
+    setOpen(false)
+    const menu = menuRef.current
+    if (!menu || still()) return setShown(false)
+    const out = menu.animate(
+      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.96)' }],
+      { duration: 200, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' },
+    )
+    out.onfinish = () => setShown(false)
+  }, [])
+  const toggle = () => {
+    setPressed(true)
+    if (open) return closeMenu()
+    setShown(true)
+    setOpen(true)
   }
   useEffect(() => {
     document.documentElement.classList.toggle('menu-open', open)
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeMenu()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
+  }, [open, closeMenu])
+
+  // Opening: the menu grows out of the button that opened it.
+  useEffect(() => {
+    const menu = menuRef.current
+    const button = buttonRef.current
+    if (!menu || !button || !open) return
+    menu.getAnimations().forEach((a) => a.cancel())
+    if (still()) return
+    const b = button.getBoundingClientRect()
+    const m = menu.getBoundingClientRect()
+    menu.style.transformOrigin = `${b.left + b.width / 2 - m.left}px ${b.top + b.height / 2 - m.top}px`
+    menu.animate([{ opacity: 0, transform: 'scale(0.96)' }, { opacity: 1, transform: 'none' }], {
+      duration: 320,
+      easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+    })
   }, [open])
 
   const isActive = (href: string) =>
@@ -100,14 +142,17 @@ export function HeaderClient({ locale, items, siteName, logo, logoDark, t }: Pro
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? t.closeMenu : t.menu}
-            onClick={() => setOpen((v) => !v)}
+            ref={buttonRef}
+            onClick={toggle}
           >
-            {open ? <Close /> : <MenuIcon />}
+            <span key={String(open)} className={pressed ? 'icon-swap' : undefined} aria-hidden="true">
+              {open ? <Close /> : <MenuIcon />}
+            </span>
           </button>
         </div>
       </nav>
 
-      <div id="mobile-menu" className="mobile-menu" hidden={!open}>
+      <div id="mobile-menu" className="mobile-menu" hidden={!shown} ref={menuRef} inert={!open || undefined}>
         <ul>
           {items.map((item, i) => (
             <li key={item.href} style={{ animationDelay: `${i * 30}ms` }}>

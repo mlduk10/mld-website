@@ -111,3 +111,55 @@
     display: none;
   }
 }
+
+// Hold to confirm on the "Confirm deletion" dialogs (see components/admin/HoldToConfirm.tsx).
+// The Confirm button fills with red from left to right while it is held; letting go empties it.
+#confirm-action[data-hold] {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #c8102e;
+    transform-origin: left center;
+    transform: scaleX(var(--hold, 0));
+    transition: transform 0.25s cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+  &[data-hold='holding']::after {
+    transition: none;
+  }
+  &[data-hold='holding'],
+  &[data-hold='done'] {
+    color: #fff;
+    background-color: var(--theme-elevation-800);
+  }
+  &[data-hold='done']::after {
+    transform: none;
+  }
+}
+
+.mld-hold-hint {
+  margin: calc(var(--base) * 0.75) 0 0;
+  font-size: 0.85rem;
+  color: var(--theme-elevation-600);
+  &[data-state='again'] {
+    color: var(--theme-error-600);
+  }
+}
+
+// Without movement: the fill fades in where it stands instead of sweeping across.
+@media (prefers-reduced-motion: reduce) {
+  #confirm-action[data-hold]::after {
+    transform: none;
+    opacity: var(--hold, 0);
+    transition: opacity 0.15s linear;
+  }
+}
