@@ -84,7 +84,6 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
 }
 html[lang^='zh'] body {
   letter-spacing: 0;
@@ -2129,4 +2128,20 @@ img[data-pending] {
     opacity: 1;
     transform: none;
   }
+}
+
+/* ---------- Performance ----------
+   Light and dark switch in one frame: no element fades on its own while the theme changes. */
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+/* Looping decorations rest while the page scrolls and while they are off screen (see
+   MotionBudget.tsx), so scrolling never waits for them to be repainted. */
+.is-scrolling :is(.btn-button, .btn-outline)::before,
+:is(.btn-button, .btn-outline).is-offscreen::before,
+.is-scrolling :is(.card__media, .tile__media, .person__photo, .gallery__media, .split__media, .contact__image, .detail-hero__frame),
+:is(.card__media, .tile__media, .person__photo, .gallery__media, .split__media, .contact__image, .detail-hero__frame).is-offscreen {
+  animation-play-state: paused;
 }
