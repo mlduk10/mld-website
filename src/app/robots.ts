@@ -1,10 +1,12 @@
-import { serverUrl } from '@/lib/serverUrl'
+import { onTemporaryAddress, serverUrl } from '@/lib/serverUrl'
 import type { MetadataRoute } from 'next'
 
 export default function robots(): MetadataRoute.Robots {
   const base = serverUrl()
-  // Vercel preview deployments must never be indexed.
-  if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production') {
+  // Deploy previews, branch deploys and the temporary *.netlify.app address must never be
+  // indexed; only the real domain is. DEPLOY_CONTEXT is fixed at build time (next.config.ts).
+  const context = process.env.DEPLOY_CONTEXT
+  if ((context && context !== 'production') || onTemporaryAddress()) {
     return { rules: [{ userAgent: '*', disallow: '/' }] }
   }
   return {

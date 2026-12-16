@@ -6,16 +6,20 @@ import { fileURLToPath } from 'url'
 const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
-// Hosts that uploaded images may be served from (Vercel Blob, or an S3-compatible bucket/CDN).
-const mediaHosts = [
-  '*.public.blob.vercel-storage.com',
-  ...(process.env.MEDIA_HOSTNAMES || '').split(',').map((h) => h.trim()).filter(Boolean),
-]
+// Extra hosts that uploaded images may be served from. Only needed if images are served from a
+// public bucket or CDN domain; by default they are served from the site's own /api/media/file/.
+const mediaHosts = (process.env.MEDIA_HOSTNAMES || '')
+  .split(',')
+  .map((h) => h.trim())
+  .filter(Boolean)
 
 const nextConfig: NextConfig = {
   // Self-contained server bundle for Docker / virtual-server hosting.
   output: process.env.NEXT_OUTPUT_STANDALONE === 'true' ? 'standalone' : undefined,
   poweredByHeader: false,
+  // Netlify's deploy context (production, deploy-preview, branch-deploy) is only available while
+  // building, so it is recorded here for robots.txt.
+  env: { DEPLOY_CONTEXT: process.env.CONTEXT || '' },
   images: {
     localPatterns: [{ pathname: '/api/media/file/**' }, { pathname: '/brand/**' }],
     remotePatterns: mediaHosts.map((hostname) => ({ protocol: 'https' as const, hostname })),

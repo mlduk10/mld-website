@@ -56,7 +56,7 @@ If no admin user exists, `/studio` asks you to create one; the first account is 
 To create one during seeding instead, set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`.
 
 To update the wording of an existing site to the copy in `src/seed` without wiping it, run
-`pnpm seed -- --refresh-copy` (on Vercel: GitHub → Actions → *Seed production content* → *Refresh website copy*).
+`pnpm seed -- --refresh-copy` (on the live site: GitHub → Actions → *Seed production content* → *Refresh website copy*).
 This rewrites the pages, sectors and menus, and keeps news, projects, team members, enquiries, users, images and
 the contact and legal details in Settings. Changes made to those pages in the admin are replaced.
 
@@ -65,19 +65,23 @@ Other commands: `pnpm test` (unit tests), `pnpm generate:types` (after changing 
 
 ## Deployment
 
-### Option A: Vercel (London) + managed Postgres
+### Option A: Netlify + Neon Postgres + Cloudflare R2
 
-1. Import this repository in Vercel. `vercel.json` sets the London region and runs database
-   migrations before each build.
-2. Add a Postgres database (e.g. Neon, London region) and a Vercel Blob store.
-3. Set environment variables: `DATABASE_URL`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SERVER_URL`,
-   `BLOB_READ_WRITE_TOKEN`, and the `SMTP_*` / `EMAIL_FROM*` values.
-4. Deploy, then load the starting content once: add `DATABASE_URL`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SERVER_URL`
-   and `BLOB_READ_WRITE_TOKEN` as GitHub repository secrets and run GitHub → Actions → *Seed production content*
-   (or run `pnpm seed` from a local machine with the same values set).
-5. Add the domain in Vercel and point DNS at it.
+The full step-by-step guide is in [docs/netlify-setup.md](docs/netlify-setup.md). In short:
 
-Vercel's Hobby plan is for non-commercial use only; a company site needs the Pro plan.
+1. Create a Neon Postgres database and a Cloudflare R2 bucket (with an API token and a CORS rule
+   that allows uploads from the site's address).
+2. Import this repository in Netlify. `netlify.toml` sets the build; production builds apply database
+   migrations first (`scripts/build-deploy.mjs`).
+3. Set the environment variables in Netlify: `DATABASE_URL`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SERVER_URL`,
+   the `S3_*` values for R2, and the `SMTP_*` / `EMAIL_FROM*` values.
+4. Load the starting content once: add the same database, secret, address and `S3_*` values as GitHub
+   repository secrets and run GitHub → Actions → *Seed production content*.
+5. Add the domain in Netlify, set `NEXT_PUBLIC_SERVER_URL` to it, and redeploy.
+
+Uploads go straight from the browser to R2, because Netlify functions accept request bodies of about
+4.5 MB at most. Netlify's Free plan allows commercial use but has a hard monthly credit limit; if it is used
+up, the site shows "Site not available" until the next month (see the guide).
 
 ### Option B/C: Alibaba Cloud ECS or a UK virtual server (Docker)
 

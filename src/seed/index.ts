@@ -21,7 +21,9 @@ import { b, copyIds, pick } from './helpers'
 import { pages } from './pages'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
-const ctx = { skipRevalidate: true }
+// A fresh object for every call: Payload and its storage plugin write flags into the context
+// (e.g. skipCloudStorage), and a shared object would carry them into later uploads.
+const ctx = () => ({ skipRevalidate: true })
 
 type Ids = {
   media: Record<string, number | string>
@@ -64,7 +66,7 @@ async function createBilingual(
     collection,
     locale: 'en',
     data: en as never,
-    context: ctx,
+    context: ctx(),
   })
   const zh = copyIds(pick(data, 'zh'), created)
   await payload.update({
@@ -72,7 +74,7 @@ async function createBilingual(
     id: created.id,
     locale: 'zh',
     data: zh as never,
-    context: ctx,
+    context: ctx(),
   })
   return created
 }
@@ -99,14 +101,14 @@ async function upsertBilingual(
     id: doc.id,
     locale: 'en',
     data: en as never,
-    context: ctx,
+    context: ctx(),
   })
   await payload.update({
     collection,
     id: doc.id,
     locale: 'zh',
     data: copyIds(pick(data, 'zh'), saved) as never,
-    context: ctx,
+    context: ctx(),
   })
   return saved
 }
@@ -120,13 +122,13 @@ async function updateGlobalBilingual(
     slug,
     locale: 'en',
     data: pick(data, 'en') as never,
-    context: ctx,
+    context: ctx(),
   })
   await payload.updateGlobal({
     slug,
     locale: 'zh',
     data: copyIds(pick(data, 'zh'), saved) as never,
-    context: ctx,
+    context: ctx(),
   })
 }
 
@@ -208,7 +210,7 @@ async function run() {
       '--force: deleting existing pages, sectors, projects, team members and media',
     )
     for (const c of ['pages', 'sectors', 'projects', 'team', 'news', 'media'] as const) {
-      await payload.delete({ collection: c, where: { id: { exists: true } }, context: ctx })
+      await payload.delete({ collection: c, where: { id: { exists: true } }, context: ctx() })
     }
   }
 
@@ -256,14 +258,14 @@ async function run() {
         credit: 'From MLD Company Profile 2026 – confirm licence before launch',
       },
       filePath: path.resolve(dirname, 'media', def.file),
-      context: ctx,
+      context: ctx(),
     })
     await payload.update({
       collection: 'media',
       id: doc.id,
       locale: 'zh',
       data: { alt: def.alt.zh },
-      context: ctx,
+      context: ctx(),
     })
     ids.media[key] = doc.id
   }
@@ -304,14 +306,14 @@ async function run() {
       id: ids.pages[p.slug],
       locale: 'en',
       data: { ...en, _status: 'published' } as never,
-      context: ctx,
+      context: ctx(),
     })
     await payload.update({
       collection: 'pages',
       id: ids.pages[p.slug],
       locale: 'zh',
       data: { ...(copyIds(pick(data, 'zh'), saved) as object), _status: 'published' } as never,
-      context: ctx,
+      context: ctx(),
     })
   }
   payload.logger.info(`${refresh ? 'Updated' : 'Created'} ${pages.length} pages`)
