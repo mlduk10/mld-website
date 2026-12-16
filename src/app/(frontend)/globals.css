@@ -1169,15 +1169,6 @@ html[lang^='zh'] .quote__text p {
   background: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(6px);
 }
-.dialog[open] {
-  animation: dialog-in 0.3s var(--ease);
-}
-@keyframes dialog-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.98);
-  }
-}
 .dialog__inner {
   padding: clamp(28px, 5vw, 48px);
   position: relative;
@@ -1715,6 +1706,174 @@ html[lang^='zh'] .site-footer {
   }
   .btn:active {
     transform: none;
+  }
+}
+
+/* ---------- Interaction transitions ----------
+   Small, quick responses to a press, kept within the site's restrained motion. Everything here
+   is switched off for visitors who prefer reduced motion (see the end of this block). */
+
+/* Toggle squash: round icon buttons (theme, menu, close) give a little under the finger and
+   spring back, and the new icon turns into place after a toggle. */
+.icon-btn {
+  transition:
+    opacity 0.2s var(--ease),
+    background-color 0.2s var(--ease),
+    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.icon-btn:active {
+  transform: scale(0.86);
+  transition-duration: 0.2s, 0.2s, 0.12s;
+  transition-timing-function: var(--ease);
+}
+.icon-btn > span {
+  display: inline-grid;
+  place-items: center;
+}
+.icon-swap {
+  animation: icon-swap 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes icon-swap {
+  from {
+    opacity: 0;
+    transform: rotate(-70deg) scale(0.5);
+  }
+}
+
+/* Button to progress: while an enquiry is sending, the button fills from left to right like a
+   progress bar. The fill slows as it goes, because the real time a send takes is unknown. */
+.btn-progress__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--btn-ink) 22%, transparent);
+  clip-path: inset(0 100% 0 0);
+  pointer-events: none;
+}
+.btn-progress__label {
+  position: relative;
+  display: inline-block;
+}
+.btn-progress.is-pending:disabled {
+  opacity: 1;
+  cursor: progress;
+}
+.btn-progress.is-pending .btn-progress__fill {
+  clip-path: inset(0 8% 0 0);
+  transition: clip-path 8s cubic-bezier(0.1, 0.7, 0.2, 1);
+}
+.btn-progress.is-pending .btn-progress__label {
+  animation: label-in 0.3s var(--ease) both;
+}
+.btn-progress.is-pending::before,
+.btn-progress.is-pending::after {
+  display: none;
+}
+@keyframes label-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+/* The confirmation that replaces the form: it settles into place and a tick is drawn. */
+.form-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  animation: success-in 0.45s var(--ease) both;
+}
+.form-success:focus {
+  outline: none;
+}
+.form-success:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.form-success__check {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: var(--navy);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-theme='dark'] .form-success__check {
+  stroke: #8fb0ff;
+}
+.form-success__check circle {
+  stroke-dasharray: 66;
+  stroke-dashoffset: 66;
+  animation: draw 0.5s var(--ease) 0.15s forwards;
+}
+.form-success__check path {
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+  animation: draw 0.3s var(--ease) 0.55s forwards;
+}
+@keyframes success-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Skeleton handoff: an empty picture frame shows a slow shimmer until its photo arrives, then the
+   photo fades in over it (see components/MediaSkeleton.tsx). */
+img[data-pending] {
+  opacity: 0;
+}
+:is(.card__media, .tile__media, .person__photo, .gallery__media, .split__media, .contact__image, .detail-hero__frame):has(
+    > img[data-pending]
+  ) {
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in srgb, var(--ink) 6%, transparent) 50%,
+    transparent 70%
+  );
+  background-size: 220% 100%;
+  animation: skeleton 1.6s linear infinite;
+}
+@keyframes skeleton {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-btn:active {
+    transform: none;
+  }
+  .icon-swap,
+  .btn-progress.is-pending .btn-progress__label,
+  .form-success {
+    animation: none;
+  }
+  /* The send still shows as a filled button, without the sweep. */
+  .btn-progress.is-pending .btn-progress__fill {
+    clip-path: none;
+    transition: none;
+  }
+  .form-success__check circle,
+  .form-success__check path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  :is(.card__media, .tile__media, .person__photo, .gallery__media, .split__media, .contact__image, .detail-hero__frame):has(
+      > img[data-pending]
+    ) {
+    animation: none;
+    background-image: none;
   }
 }
 

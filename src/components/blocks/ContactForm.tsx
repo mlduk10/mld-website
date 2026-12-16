@@ -22,10 +22,20 @@ export function ContactForm({
   useEffect(() => {
     if (startedRef.current) startedRef.current.value = String(Date.now())
   }, [])
+  // When the enquiry is sent, the form hands over to the confirmation, and keyboard and
+  // screen-reader focus moves with it so nobody is left on a button that has gone.
+  const successRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (state.status === 'success') successRef.current?.focus()
+  }, [state.status])
 
   if (state.status === 'success') {
     return (
-      <div className="form-success" role="status">
+      <div className="form-success" role="status" tabIndex={-1} ref={successRef}>
+        <svg className="form-success__check" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10.5" />
+          <path d="M7.5 12.5l3 3 6-6.5" />
+        </svg>
         <p>{successMessage || t.success}</p>
       </div>
     )
@@ -93,8 +103,17 @@ export function ContactForm({
           {t.error}
         </p>
       )}
-      <button type="submit" className="btn btn-button" disabled={pending}>
-        {pending ? t.sending : t.submit}
+      {/* While sending, the button itself becomes the progress bar. */}
+      <button
+        type="submit"
+        className={`btn btn-button btn-progress${pending ? ' is-pending' : ''}`}
+        disabled={pending}
+        aria-busy={pending || undefined}
+      >
+        <span className="btn-progress__fill" aria-hidden="true" />
+        <span key={String(pending)} className="btn-progress__label">
+          {pending ? t.sending : t.submit}
+        </span>
       </button>
     </form>
   )

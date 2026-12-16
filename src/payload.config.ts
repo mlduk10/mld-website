@@ -85,6 +85,8 @@ export default buildConfig({
     dateFormat: 'd MMM yyyy, HH:mm',
     components: {
       beforeDashboard: ['/components/admin/LaunchChecklist#LaunchChecklist'],
+      // Permanent deletes need Confirm to be pressed and held (or selected twice).
+      providers: ['/components/admin/HoldToConfirm#HoldToConfirm'],
       graphics: {
         Logo: '/components/admin/Graphics#AdminLogo',
         Icon: '/components/admin/Graphics#AdminIcon',
