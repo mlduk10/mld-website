@@ -87,6 +87,9 @@ export function HeaderClient({ locale, items, brandName, logo, logoDark, t }: Pr
     })
   }, [open])
 
+  // A separate dark-mode logo is only fetched when it differs from the main one.
+  const darkLogo = logoDark && logo && logoDark.url !== logo.url ? logoDark : null
+
   const isActive = (href: string) =>
     href === `/${locale}`
       ? pathname === href
@@ -99,29 +102,32 @@ export function HeaderClient({ locale, items, brandName, logo, logoDark, t }: Pr
           <span className="site-logo__mark">
             {logo ? (
               <>
-                {/* Shown at 30px high: request a small optimised copy, not the original upload. */}
+                {/* Shown about 44px wide: request a small optimised copy, not the original upload. */}
                 <Image
                   src={logo.url}
                   alt=""
                   width={logo.width}
                   height={logo.height}
-                  sizes="96px"
-                  priority
+                  sizes="48px"
+                  preload
                   unoptimized={logo.svg}
-                  className="logo-light"
+                  className={darkLogo ? 'logo-light' : undefined}
                 />
-                <Image
-                  src={(logoDark ?? logo).url}
-                  alt=""
-                  width={(logoDark ?? logo).width}
-                  height={(logoDark ?? logo).height}
-                  sizes="96px"
-                  unoptimized={(logoDark ?? logo).svg}
-                  className="logo-dark"
-                />
+                {darkLogo && (
+                  <Image
+                    src={darkLogo.url}
+                    alt=""
+                    width={darkLogo.width}
+                    height={darkLogo.height}
+                    sizes="48px"
+                    loading="eager"
+                    unoptimized={darkLogo.svg}
+                    className="logo-dark"
+                  />
+                )}
               </>
             ) : (
-              <Image src="/brand/mld-mark.png" alt="" width={640} height={437} sizes="96px" priority />
+              <Image src="/brand/mld-mark.png" alt="" width={640} height={437} sizes="48px" preload />
             )}
           </span>
           <span className="site-logo__name" aria-hidden="true">
@@ -142,7 +148,8 @@ export function HeaderClient({ locale, items, brandName, logo, logoDark, t }: Pr
 
         <div className="site-nav__tools">
           <LanguageSwitch locale={locale} label={t.switchTo} ariaLabel={t.switchToLabel} />
-          <ThemeToggle labels={t} />
+          {/* On the narrowest phones this button moves into the menu so the bar never overflows. */}
+          <ThemeToggle labels={t} className="theme-btn--bar" />
           <button
             type="button"
             className="icon-btn menu-btn"
@@ -169,6 +176,10 @@ export function HeaderClient({ locale, items, brandName, logo, logoDark, t }: Pr
             </li>
           ))}
         </ul>
+        <div className="mobile-menu__theme">
+          <span>{t.theme}</span>
+          <ThemeToggle labels={t} />
+        </div>
       </div>
     </header>
   )

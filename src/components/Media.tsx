@@ -5,6 +5,7 @@ import type { Media as MediaDoc } from '@/payload-types'
 type Props = {
   resource: MediaDoc | number | string | null | undefined
   sizes?: string
+  /** The main picture at the top of the page: fetched first, ahead of everything further down. */
   priority?: boolean
   className?: string
   fill?: boolean
@@ -32,7 +33,8 @@ export function Media({ resource, sizes = '100vw', priority, className, fill = t
         alt={resource.alt || ''}
         fill
         sizes={sizes}
-        priority={priority}
+        preload={priority}
+        fetchPriority={priority ? 'high' : undefined}
         className={className}
         style={{ objectFit: 'cover', objectPosition }}
         unoptimized={isSvg}
@@ -46,7 +48,8 @@ export function Media({ resource, sizes = '100vw', priority, className, fill = t
       width={width}
       height={height}
       sizes={sizes}
-      priority={priority}
+      preload={priority}
+      fetchPriority={priority ? 'high' : undefined}
       className={className}
       unoptimized={isSvg}
     />
