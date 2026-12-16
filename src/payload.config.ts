@@ -20,7 +20,7 @@ import { Users } from './collections/Users'
 import { Footer } from './globals/Footer'
 import { Header } from './globals/Header'
 import { Settings } from './globals/Settings'
-import { serverUrl } from './lib/serverUrl'
+import { adminOrigins, serverUrl } from './lib/serverUrl'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -71,6 +71,8 @@ const email = process.env.SMTP_HOST
 
 export default buildConfig({
   serverURL: serverUrl(),
+  // Saves from the admin are accepted only from these addresses (Payload's CSRF protection).
+  csrf: adminOrigins(),
   routes: { admin: '/studio' },
   admin: {
     user: Users.slug,

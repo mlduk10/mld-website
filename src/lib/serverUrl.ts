@@ -23,3 +23,35 @@ export const onTemporaryAddress = (): boolean => {
     return false
   }
 }
+
+/**
+ * Addresses the admin may be used from. Payload refuses saves made from any other address (CSRF
+ * protection), so the project's own *.netlify.app address stays usable for editing after the
+ * domain is connected, and while the domain is still waiting for DNS.
+ */
+export const adminOrigins = (): string[] => {
+  const origins = new Set<string>([serverUrl()])
+  const add = (value?: string) => {
+    try {
+      if (value?.trim()) origins.add(new URL(value.trim()).origin)
+    } catch {
+      // ignore malformed values
+    }
+  }
+  // Netlify's main address for the project (the custom domain once connected).
+  add(process.env.URL)
+  // The permanent https://<site-name>.netlify.app address, recorded at build time in next.config.ts.
+  add(process.env.NETLIFY_SITE_ADDRESS)
+  if (process.env.SITE_NAME) add(`https://${process.env.SITE_NAME}.netlify.app`)
+  // The www and bare forms of the domain, whichever one is not the main address.
+  try {
+    const u = new URL(serverUrl())
+    if (u.protocol === 'https:' && !/\.netlify\.app$/i.test(u.hostname)) {
+      const other = u.hostname.startsWith('www.') ? u.hostname.slice(4) : `www.${u.hostname}`
+      origins.add(`https://${other}`)
+    }
+  } catch {
+    // ignore
+  }
+  return [...origins]
+}
