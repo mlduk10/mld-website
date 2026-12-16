@@ -11,7 +11,8 @@ type Logo = { url: string; width: number; height: number; svg?: boolean } | null
 type Props = {
   locale: 'en' | 'zh'
   items: { label: string; href: string }[]
-  siteName: string
+  /** Company name beside the logo: a main line and an optional smaller second line. */
+  brandName: [string, string?]
   logo: Logo
   logoDark: Logo
   t: {
@@ -30,7 +31,7 @@ type Props = {
 
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export function HeaderClient({ locale, items, siteName, logo, logoDark, t }: Props) {
+export function HeaderClient({ locale, items, brandName, logo, logoDark, t }: Props) {
   const [open, setOpen] = useState(false)
   // The menu stays on screen while it animates closed, then is hidden.
   const [shown, setShown] = useState(false)
@@ -94,33 +95,39 @@ export function HeaderClient({ locale, items, siteName, logo, logoDark, t }: Pro
   return (
     <header className={`site-header${open ? ' is-open' : ''}`}>
       <nav className="site-nav" aria-label={t.mainNav}>
-        <Link href={`/${locale}`} className="site-logo" aria-label={`${siteName} – ${t.home}`}>
-          {logo ? (
-            <>
-              {/* Shown at 30px high: request a small optimised copy, not the original upload. */}
-              <Image
-                src={logo.url}
-                alt=""
-                width={logo.width}
-                height={logo.height}
-                sizes="96px"
-                priority
-                unoptimized={logo.svg}
-                className="logo-light"
-              />
-              <Image
-                src={(logoDark ?? logo).url}
-                alt=""
-                width={(logoDark ?? logo).width}
-                height={(logoDark ?? logo).height}
-                sizes="96px"
-                unoptimized={(logoDark ?? logo).svg}
-                className="logo-dark"
-              />
-            </>
-          ) : (
-            <span className="site-logo__text">{siteName}</span>
-          )}
+        <Link href={`/${locale}`} className="site-logo" aria-label={`${brandName.join(' ')} – ${t.home}`}>
+          <span className="site-logo__mark">
+            {logo ? (
+              <>
+                {/* Shown at 30px high: request a small optimised copy, not the original upload. */}
+                <Image
+                  src={logo.url}
+                  alt=""
+                  width={logo.width}
+                  height={logo.height}
+                  sizes="96px"
+                  priority
+                  unoptimized={logo.svg}
+                  className="logo-light"
+                />
+                <Image
+                  src={(logoDark ?? logo).url}
+                  alt=""
+                  width={(logoDark ?? logo).width}
+                  height={(logoDark ?? logo).height}
+                  sizes="96px"
+                  unoptimized={(logoDark ?? logo).svg}
+                  className="logo-dark"
+                />
+              </>
+            ) : (
+              <Image src="/brand/mld-mark.png" alt="" width={640} height={437} sizes="96px" priority />
+            )}
+          </span>
+          <span className="site-logo__name" aria-hidden="true">
+            <span className="site-logo__name-main">{brandName[0]}</span>
+            {brandName[1] && <span className="site-logo__name-sub">{brandName[1]}</span>}
+          </span>
         </Link>
 
         <ul className="site-nav__links">

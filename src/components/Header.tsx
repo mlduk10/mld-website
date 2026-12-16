@@ -4,6 +4,7 @@ import { getDictionary } from '@/lib/dictionary'
 import type { Locale } from '@/lib/locales'
 import { isMedia } from './Media'
 import { HeaderClient } from './HeaderClient'
+import { brandLines } from '@/lib/brand'
 
 export async function Header({ locale }: { locale: Locale }) {
   const [header, settings] = await Promise.all([getHeader(locale), getSettings(locale)])
@@ -13,12 +14,14 @@ export async function Header({ locale }: { locale: Locale }) {
     .filter((i): i is { label: string; href: string } => Boolean(i.href && i.label))
   const logo = isMedia(settings.logo) ? settings.logo : null
   const logoDark = isMedia(settings.logoDark) ? settings.logoDark : logo
+  const siteName = settings.siteName || 'MLD'
+  const legal = locale === 'zh' ? settings.legalNameZh || settings.legalName : settings.legalName
 
   return (
     <HeaderClient
       locale={locale}
       items={items}
-      siteName={settings.siteName || 'MLD'}
+      brandName={brandLines(legal || siteName)}
       logo={
         logo
           ? {
