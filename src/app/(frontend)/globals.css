@@ -178,8 +178,8 @@ p {
   top: 0;
   z-index: 50;
   background: var(--nav-bg);
-  backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent);
 }
 .site-nav {
@@ -341,7 +341,14 @@ html[lang^='zh'] .site-nav__links a {
   .mobile-menu:not([hidden]) {
     display: block;
     position: fixed;
-    inset: var(--nav-h) 0 0 0;
+    top: var(--nav-h);
+    left: 0;
+    right: 0;
+    height: calc(100vh - var(--nav-h));
+    height: calc(100dvh - var(--nav-h));
+    z-index: 1;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     background: var(--bg);
     padding: 24px var(--gutter);
     overflow-y: auto;
@@ -368,6 +375,13 @@ html[lang^='zh'] .site-nav__links a {
   }
   .site-header.is-open {
     background: var(--bg);
+  }
+  /* A blurred header becomes the frame that a fixed panel inside it is measured against (Safari
+     applies this), which squeezed the menu to a sliver under the bar. While the menu is open the
+     bar is solid anyway, so the blur is switched off, and the panel's size is set outright. */
+  html.menu-shown .site-header {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   html.menu-open {
     overflow: hidden;
@@ -434,8 +448,8 @@ html[lang^='zh'] .site-nav__links a {
      the same while scrolling and costs the phone far less work on every frame. */
   .site-header {
     background: color-mix(in srgb, var(--nav-bg) 55%, var(--bg));
-    backdrop-filter: saturate(160%) blur(10px);
     -webkit-backdrop-filter: saturate(160%) blur(10px);
+    backdrop-filter: saturate(160%) blur(10px);
   }
   /* The theme setting at the foot of the menu, used on the narrowest phones (see below). */
   .mobile-menu:not([hidden]) .mobile-menu__theme {
