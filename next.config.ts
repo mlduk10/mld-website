@@ -19,7 +19,12 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Netlify's deploy context (production, deploy-preview, branch-deploy) is only available while
   // building, so it is recorded here for robots.txt.
-  env: { DEPLOY_CONTEXT: process.env.CONTEXT || '' },
+  env: {
+    DEPLOY_CONTEXT: process.env.CONTEXT || '',
+    // The project's permanent *.netlify.app address, so the admin keeps working there (see
+    // adminOrigins in src/lib/serverUrl.ts).
+    NETLIFY_SITE_ADDRESS: process.env.SITE_NAME ? `https://${process.env.SITE_NAME}.netlify.app` : '',
+  },
   images: {
     localPatterns: [{ pathname: '/api/media/file/**' }, { pathname: '/brand/**' }],
     remotePatterns: mediaHosts.map((hostname) => ({ protocol: 'https' as const, hostname })),
