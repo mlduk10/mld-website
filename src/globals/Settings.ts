@@ -86,6 +86,8 @@ export const Settings: GlobalConfig = {
             {
               name: 'enquiryRecipients',
               type: 'text',
+              // Internal addresses: never sent to visitors or exposed through the public API.
+              access: { read: ({ req }) => Boolean(req.user) },
               label: { en: 'Send website enquiries to', zh: '网站咨询通知发送至' },
               admin: {
                 description: {

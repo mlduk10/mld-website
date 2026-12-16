@@ -532,14 +532,18 @@ We may update this notice from time to time. The current version is always publi
 
 - **mld-locale** (cookie, 12 months): remembers whether you chose English or Chinese.
 - **mld-theme** (local storage, until cleared): remembers your light or dark appearance choice.
-- **payload-token** (cookie, session): used only when signing in to the content management system.
+- **payload-token** (cookie, up to 8 hours): used only when signing in to the content management system.
+
+People who edit the website may also receive a few other strictly necessary cookies while signed in (for example, to preview unpublished pages). Visitors who do not sign in never receive them.
 
 We do not use analytics, advertising or social media tracking cookies. If this changes, we will update this notice and ask for your consent first.`),
           rt(`本网站仅使用网站正常运行所必需的Cookie及类似存储技术，因此不显示同意提示。
 
 - **mld-locale**（Cookie，12个月）：记住您选择的中文或英文。
 - **mld-theme**（本地存储，直至清除）：记住您选择的浅色或深色外观。
-- **payload-token**（Cookie，会话期间）：仅在登录内容管理系统时使用。
+- **payload-token**（Cookie，最长8小时）：仅在登录内容管理系统时使用。
+
+网站编辑人员登录后，还可能收到少量其他必要Cookie（例如用于预览未发布的页面）。未登录的访客不会收到这些Cookie。
 
 我们不使用分析、广告或社交媒体追踪类Cookie。如有变化，我们将更新本声明并事先征得您的同意。`),
         ),
@@ -583,7 +587,7 @@ Links to other websites are provided for convenience. We are not responsible for
 
 ## Liability
 
-Nothing in these terms limits liability that cannot be limited under English law. Otherwise, we are not liable for any loss arising from use of, or reliance on, this website.
+Nothing in these terms limits liability that cannot be limited under the law of England and Wales. Otherwise, we are not liable for any loss arising from use of, or reliance on, this website.
 
 ## Governing law
 
@@ -604,7 +608,7 @@ These terms are governed by the law of England and Wales, and the courts of Engl
 
 ## 责任
 
-本条款不限制英国法律规定不得限制的责任。除此之外，我们不对因使用或依赖本网站而产生的任何损失承担责任。
+本条款不限制依据英格兰及威尔士法律不得限制的责任。除此之外，我们不对因使用或依赖本网站而产生的任何损失承担责任。
 
 ## 适用法律
 

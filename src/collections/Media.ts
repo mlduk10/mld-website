@@ -33,6 +33,8 @@ export const Media: CollectionConfig = {
     {
       name: 'credit',
       type: 'text',
+      // Internal record: hidden from the public API as well as from the site.
+      access: { read: ({ req }) => Boolean(req.user) },
       label: { en: 'Credit / licence', zh: '版权 / 授权' },
       admin: {
         description: {

@@ -35,6 +35,12 @@ const nextConfig: NextConfig = {
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
+          // A baseline policy that cannot break the site's own scripts or styles: no plugins, no
+          // <base> tag hijacking, forms only post back to this site, and no framing by other sites.
+          {
+            key: 'Content-Security-Policy',
+            value: "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+          },
         ],
       },
     ]
