@@ -112,7 +112,8 @@ h4 {
   text-wrap: balance;
   /* Long single words (e.g. "Telecommunications") must never push the page sideways on phones. */
   overflow-wrap: break-word;
-  hyphens: auto;
+  /* No automatic hyphens: they split ordinary words in headings ("pragmat-ism") on phones. */
+  hyphens: manual;
 }
 p {
   margin: 0;
@@ -652,6 +653,12 @@ html[lang^='zh'] .hero__title {
 }
 .tile--text-light .tile__content {
   text-shadow: 0 1px 12px rgba(0, 0, 0, 0.25);
+}
+/* On phones the text block covers more of the photo, so the shade reaches further down. */
+@media (max-width: 734px) {
+  .tile--image.tile--text-light::before {
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.66) 0%, rgba(0, 0, 0, 0.5) 45%, rgba(0, 0, 0, 0.14) 70%, rgba(0, 0, 0, 0) 84%);
+  }
 }
 .tiles--compact .tile--image.tile--text-light::before {
   background: linear-gradient(0deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.25) 45%, rgba(0, 0, 0, 0) 70%);

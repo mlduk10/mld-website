@@ -19,6 +19,13 @@ const LAST_ADMIN = {
 const lastAdminError = (req: PayloadRequest) =>
   new APIError(req.i18n?.language === 'zh' ? LAST_ADMIN.zh : LAST_ADMIN.en, 400, null, true)
 
+/** Minimum password length for admin accounts (Payload's own minimum is only 3 characters). */
+export const MIN_PASSWORD_LENGTH = 12
+const WEAK_PASSWORD = {
+  en: `Use a password of at least ${MIN_PASSWORD_LENGTH} characters. A short phrase of several words is easy to remember and hard to guess.`,
+  zh: `密码至少需要 ${MIN_PASSWORD_LENGTH} 个字符。由几个词组成的短语既好记又难以被猜出。`,
+}
+
 export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: { en: 'User', zh: '用户' }, plural: { en: 'Users', zh: '用户' } },
@@ -46,6 +53,18 @@ export const Users: CollectionConfig = {
     },
   },
   hooks: {
+    // Runs for account creation (including the very first account), profile edits and password
+    // resets, before Payload hashes the password.
+    beforeOperation: [
+      ({ args, operation, req }) => {
+        if (operation !== 'create' && operation !== 'update' && operation !== 'resetPassword') return args
+        const password = (args as { data?: { password?: unknown } }).data?.password
+        if (typeof password === 'string' && password.length < MIN_PASSWORD_LENGTH) {
+          throw new APIError(req.i18n?.language === 'zh' ? WEAK_PASSWORD.zh : WEAK_PASSWORD.en, 400, null, true)
+        }
+        return args
+      },
+    ],
     beforeChange: [
       // The very first account created on a fresh site is always an administrator.
       async ({ req, operation, data }) => {

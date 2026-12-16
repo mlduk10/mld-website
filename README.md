@@ -53,7 +53,7 @@ pnpm dev                      # http://localhost:3000  ·  admin: http://localho
 ```
 
 If no admin user exists, `/studio` asks you to create one; the first account is always an administrator.
-To create one during seeding instead, set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`.
+To create one during seeding instead, set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`. Admin passwords must be at least 12 characters.
 
 To update the wording of an existing site to the copy in `src/seed` without wiping it, run
 `pnpm seed -- --refresh-copy` (on the live site: GitHub → Actions → *Seed production content* → *Refresh website copy*).

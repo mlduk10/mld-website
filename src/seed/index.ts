@@ -387,6 +387,13 @@ async function run() {
       'https://www.google.com/maps/search/?api=1&query=11+Little+Newport+Street+London+WC2H+7JJ',
     legalName: 'MLD Star Chain Cloud Technology (UK) Co., Ltd',
     legalNameZh: 'MLD星链云科技（英国）有限公司',
+    // From the Companies House register (company 14346660).
+    companyNumber: '14346660',
+    placeOfRegistration: b('England and Wales', '英格兰及威尔士'),
+    registeredOffice: b(
+      '3rd Floor, 11 Little Newport Street\nLondon\nWC2H 7JJ',
+      '英国伦敦\n11 Little Newport Street 3楼\n邮编 WC2H 7JJ',
+    ),
   })
   await updateNavigation(payload, ids)
 

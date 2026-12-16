@@ -11,6 +11,10 @@ const MAX_PER_WINDOW = 5
 
 const tooMany = (key: string) => {
   const now = Date.now()
+  // Forget visitors with no recent submissions so the map cannot grow without limit.
+  if (hits.size > 1000) {
+    for (const [k, times] of hits) if (!times.some((t) => now - t < WINDOW_MS)) hits.delete(k)
+  }
   const recent = (hits.get(key) ?? []).filter((t) => now - t < WINDOW_MS)
   recent.push(now)
   hits.set(key, recent)
@@ -19,6 +23,10 @@ const tooMany = (key: string) => {
 
 const clean = (v: FormDataEntryValue | null, max: number) =>
   typeof v === 'string' ? v.replace(/\u0000/g, '').trim().slice(0, max) : ''
+
+/** Single-line fields: line breaks are never legitimate and must not reach email headers. */
+const cleanLine = (v: FormDataEntryValue | null, max: number) =>
+  clean(v, max).replace(/[\r\n\t]+/g, ' ')
 
 const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
@@ -30,12 +38,12 @@ export async function submitEnquiry(_prev: EnquiryState, form: FormData): Promis
   const started = Number(form.get('started'))
   if (Number.isFinite(started) && Date.now() - started < 3000) return { status: 'success' }
 
-  const name = clean(form.get('name'), 120)
-  const email = clean(form.get('email'), 200)
+  const name = cleanLine(form.get('name'), 120)
+  const email = cleanLine(form.get('email'), 200)
   const message = clean(form.get('message'), 5000)
-  const organisation = clean(form.get('organisation'), 200)
-  const phone = clean(form.get('phone'), 60)
-  const topic = clean(form.get('topic'), 200)
+  const organisation = cleanLine(form.get('organisation'), 200)
+  const phone = cleanLine(form.get('phone'), 60)
+  const topic = cleanLine(form.get('topic'), 200)
   const consent = form.get('consent') === 'on'
   const localeRaw = clean(form.get('locale'), 5)
   const locale = isLocale(localeRaw) ? localeRaw : 'en'
@@ -43,7 +51,13 @@ export async function submitEnquiry(_prev: EnquiryState, form: FormData): Promis
   if (!name || !message || !consent || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { status: 'invalid' }
 
   const h = await headers()
-  const ip = (h.get('x-forwarded-for') || '').split(',')[0].trim() || h.get('x-real-ip') || 'unknown'
+  // Prefer the address set by the host (Netlify), which visitors cannot forge; the first
+  // X-Forwarded-For entry is supplied by the client and can be changed on every request.
+  const ip =
+    h.get('x-nf-client-connection-ip') ||
+    h.get('x-real-ip') ||
+    (h.get('x-forwarded-for') || '').split(',').pop()?.trim() ||
+    'unknown'
   if (tooMany(ip)) return { status: 'error' }
 
   try {

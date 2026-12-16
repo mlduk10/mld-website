@@ -7,7 +7,8 @@ import { getPayload } from 'payload'
 export async function GET(req: Request) {
   const url = new URL(req.url)
   const path = url.searchParams.get('path') || '/'
-  if (!path.startsWith('/') || path.startsWith('//')) return new Response('Invalid path', { status: 400 })
+  // Only paths on this site: browsers treat `/\host` like `//host`, so backslashes are refused too.
+  if (!path.startsWith('/') || path.startsWith('//') || path.includes('\\')) return new Response('Invalid path', { status: 400 })
 
   const payload = await getPayload({ config: configPromise })
   const { user } = await payload.auth({ headers: req.headers })
