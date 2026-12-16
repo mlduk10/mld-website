@@ -9,12 +9,19 @@ const EVENT = 'mld-theme-change'
 /** Runs before first paint to avoid a flash of the wrong theme. */
 export const themeScript = `(function(){try{var p=localStorage.getItem('${KEY}')||'system';var d=p==='dark'||(p==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.dataset.theme=d?'dark':'light';r.dataset.themePref=p;r.style.colorScheme=d?'dark':'light';}catch(e){}})();`
 
+/**
+ * Switches the whole page in a single frame. Colour transitions are held off while the theme
+ * changes; otherwise every button, link and field fades on its own clock and the page appears
+ * to change in stages.
+ */
 const apply = (pref: ThemePref) => {
   const dark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
   const r = document.documentElement
+  r.classList.add('theme-switching')
   r.dataset.theme = dark ? 'dark' : 'light'
   r.dataset.themePref = pref
   r.style.colorScheme = dark ? 'dark' : 'light'
+  requestAnimationFrame(() => requestAnimationFrame(() => r.classList.remove('theme-switching')))
 }
 
 const read = (): ThemePref => {

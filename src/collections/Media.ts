@@ -55,5 +55,14 @@ export const Media: CollectionConfig = {
       { name: 'xlarge', width: 2880 },
     ],
     adminThumbnail: 'thumbnail',
+    // Let browsers and Netlify's CDN keep photos for a day instead of asking the server for every
+    // photo again on each page view, then keep showing the copy they have while fetching a fresh
+    // one. A new upload always gets a new file name, so it appears at once. Netlify's image service
+    // passes Cache-Control on to the resized copies that next/image asks it for.
+    modifyResponseHeaders: ({ headers }) => {
+      headers.set('Cache-Control', 'public, max-age=86400, stale-while-revalidate=2592000')
+      headers.set('Netlify-CDN-Cache-Control', 'public, durable, max-age=86400, stale-while-revalidate=2592000')
+      return headers
+    },
   },
 }

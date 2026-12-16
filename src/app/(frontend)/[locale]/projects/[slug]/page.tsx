@@ -5,6 +5,7 @@ import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { RichText } from '@/components/RichText'
 import { getDictionary } from '@/lib/dictionary'
 import { pathFor } from '@/lib/links'
+import { publishedSlugs } from '@/lib/staticParams'
 import { isLocale } from '@/lib/locales'
 import { buildMetadata } from '@/lib/metadata'
 import { getBySlug, isDraft } from '@/lib/payload'
@@ -13,8 +14,10 @@ import Link from 'next/link'
 
 type Params = Promise<{ locale: string; slug: string }>
 export const revalidate = 3600
-// Pages are rendered on first visit, then served from the cache until content changes in the admin.
-export const generateStaticParams = async () => []
+// Published pages are rendered while the site is built, then served from the cache until content
+// changes in the admin. Anything published later is rendered on its first visit.
+export const generateStaticParams = async () =>
+  (await publishedSlugs('projects')).map((slug) => ({ slug }))
 
 export async function generateMetadata({ params }: { params: Params }) {
   const { locale, slug } = await params

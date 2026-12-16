@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 import { MediaSkeleton } from '@/components/MediaSkeleton'
+import { MotionBudget } from '@/components/MotionBudget'
 import { RevealObserver } from '@/components/Reveal'
 import { themeScript } from '@/components/Theme'
 import { getDictionary } from '@/lib/dictionary'
@@ -54,6 +55,7 @@ export default async function LocaleLayout({
         <Footer locale={locale} />
         <RevealObserver />
         <MediaSkeleton />
+        <MotionBudget />
         <JsonLd data={siteGraph(settings, locale)} />
       </body>
     </html>
