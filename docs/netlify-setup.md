@@ -93,14 +93,18 @@ website's address.
 1. Open the `mld-media` bucket and go to **Settings**.
 2. Under **CORS Policy**, select **Add CORS policy** (or **Edit**) and paste the following. Replace
    `YOUR-NAME` with the Netlify project name you will choose in Step 3 (for example `mld-website`), and the
-   second line with the real domain. You can add the domain later.
+   other two lines with the real domain. You can add the domain later.
 
    ```json
    [
      {
-       "AllowedOrigins": ["https://YOUR-NAME.netlify.app", "https://www.your-domain.co.uk"],
+       "AllowedOrigins": [
+         "https://YOUR-NAME.netlify.app",
+         "https://your-domain.co.uk",
+         "https://www.your-domain.co.uk"
+       ],
        "AllowedMethods": ["GET", "PUT"],
-       "AllowedHeaders": ["*"],
+       "AllowedHeaders": ["Content-Type", "If-None-Match"],
        "MaxAgeSeconds": 3600
      }
    ]
@@ -219,7 +223,8 @@ Do this straight after Step 4: until an account exists, anyone who opens the adm
 3. On the dashboard, the **Launch checklist** lists what is still missing (company number, registered office,
    domain, email and so on).
 4. Test an upload: **Media library → Create new**, choose a photo larger than 5 MB, save. If the upload fails,
-   check the CORS policy in Step 2b (the address must match exactly, with `https://` and no slash at the end).
+   check the CORS policy in Step 2b: every address you use the admin from (the `*.netlify.app` address
+   and the domain, with and without `www.`) must be listed exactly, with `https://` and no slash at the end.
 5. Test email: sign out, select **Forgot password?**, and check the reset email arrives. Then send a test
    enquiry through the contact page.
 

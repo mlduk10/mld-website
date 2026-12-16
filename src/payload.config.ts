@@ -43,6 +43,11 @@ const plugins: Plugin[] = []
         region: process.env.S3_REGION || 'auto',
         endpoint: process.env.S3_ENDPOINT || undefined,
         forcePathStyle: process.env.S3_FORCE_PATH_STYLE === 'true',
+        // Only add checksums when the S3 API requires them. By default the AWS SDK puts the CRC32
+        // of an empty body (x-amz-checksum-crc32=AAAAAA==) into the presigned upload URLs used for
+        // browser uploads, so Cloudflare R2 rejects every real file as not matching.
+        requestChecksumCalculation: 'WHEN_REQUIRED',
+        responseChecksumValidation: 'WHEN_REQUIRED',
         credentials: {
           accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
           secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
