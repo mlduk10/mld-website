@@ -24,7 +24,8 @@ export function RevealObserver() {
           }
         }
       },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
+      // Starts as the content reaches the bottom of the screen, not once it is well inside it.
+      { rootMargin: '0px 0px 4% 0px', threshold: 0 },
     )
     const observe = () => {
       showOnScreen()

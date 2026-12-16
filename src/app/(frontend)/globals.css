@@ -28,7 +28,7 @@
   --tone-navy-bg: var(--navy);
   --tone-dark-bg: #000000;
 
-  --font-sans: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+  --font-sans: var(--font-inter, 'Inter'), -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
     'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
 
   --container: 1200px;
@@ -292,6 +292,7 @@ html[lang^='zh'] .site-nav__links a {
   margin-left: 0;
 }
 .lang-switch {
+  white-space: nowrap;
   font-size: 13px;
   font-weight: 500;
   color: var(--nav-ink);
@@ -376,6 +377,91 @@ html[lang^='zh'] .site-nav__links a {
   from {
     opacity: 0;
     transform: translateY(-8px);
+  }
+}
+.mobile-menu__theme {
+  display: none;
+}
+
+/* ---------- Header on phones ----------
+   Everything in the bar has to fit at 320px wide (the smallest phones in use), in both
+   languages: the mark, the two-line company name, the language switch and the menu button.
+   The name is allowed to shrink rather than push the buttons off the screen. */
+@media (max-width: 833px) {
+  .site-nav {
+    gap: 12px;
+    padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+  }
+  .site-logo {
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: 8px;
+  }
+  .site-logo img {
+    height: 26px;
+  }
+  .site-logo__name {
+    min-width: 0;
+    padding-left: 8px;
+  }
+  .site-logo__name-main,
+  .site-logo__name-sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .site-logo__name-main {
+    font-size: 12.5px;
+  }
+  .site-logo__name-sub {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+  }
+  html[lang^='zh'] .site-logo__name-main {
+    font-size: 13.5px;
+  }
+  html[lang^='zh'] .site-logo__name-sub {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+  }
+  .site-nav__tools {
+    flex: none;
+    gap: 2px;
+  }
+  .lang-switch {
+    padding: 6px 8px;
+  }
+  /* The bar is glass on larger screens. On phones a lighter blur over a more solid colour looks
+     the same while scrolling and costs the phone far less work on every frame. */
+  .site-header {
+    background: color-mix(in srgb, var(--nav-bg) 55%, var(--bg));
+    backdrop-filter: saturate(160%) blur(10px);
+    -webkit-backdrop-filter: saturate(160%) blur(10px);
+  }
+  /* The theme setting at the foot of the menu, used on the narrowest phones (see below). */
+  .mobile-menu:not([hidden]) .mobile-menu__theme {
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line-soft);
+    font-size: 17px;
+    color: var(--ink-2);
+  }
+}
+/* Below 375px (iPhone SE first generation, small Android phones) the theme button moves from
+   the bar into the menu, which keeps the full company name readable beside the logo. */
+@media (max-width: 374px) {
+  .theme-btn--bar {
+    display: none;
+  }
+  .mobile-menu:not([hidden]) .mobile-menu__theme {
+    display: flex;
+  }
+  .site-logo__name-main {
+    font-size: 12px;
+  }
+  html[lang^='zh'] .site-logo__name-main {
+    font-size: 13px;
   }
 }
 
@@ -1655,6 +1741,14 @@ html[lang^='zh'] .site-footer {
   opacity: 1;
   transform: none;
 }
+/* Phones scroll quickly: text arrives a little sooner and settles faster so it is never caught
+   half-faded under the reader's thumb. */
+@media (max-width: 733px) {
+  .js-reveal [data-reveal] {
+    transform: translateY(10px);
+    transition-duration: 0.4s;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1774,6 +1868,12 @@ html[lang^='zh'] .site-footer {
   }
   .link-row--dock .link-arrow {
     justify-content: center;
+  }
+  /* A smaller blur radius: the same frosted look over the photo at a fraction of the cost. */
+  .link-row--dock {
+    background: rgba(16, 22, 38, 0.42);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    backdrop-filter: blur(12px) saturate(150%);
   }
 }
 @media (prefers-reduced-motion: reduce) {

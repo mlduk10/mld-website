@@ -3,23 +3,11 @@ import { NextResponse, type NextRequest } from 'next/server'
 const LOCALES = ['en', 'zh']
 const LOCALE_COOKIE = 'mld-locale'
 
+// The site opens in English. A visitor who has chosen Chinese with the language switch is
+// remembered by the cookie and taken to the Chinese pages on later visits.
 const preferredLocale = (req: NextRequest): string => {
   const cookie = req.cookies.get(LOCALE_COOKIE)?.value
-  if (cookie && LOCALES.includes(cookie)) return cookie
-  const header = req.headers.get('accept-language') || ''
-  // Pick the highest-weighted language we support.
-  const ranked = header
-    .split(',')
-    .map((part) => {
-      const [tag, q] = part.trim().split(';q=')
-      return { tag: tag.toLowerCase(), q: q ? Number(q) : 1 }
-    })
-    .sort((a, b) => b.q - a.q)
-  for (const { tag } of ranked) {
-    if (tag.startsWith('zh')) return 'zh'
-    if (tag.startsWith('en')) return 'en'
-  }
-  return 'en'
+  return cookie && LOCALES.includes(cookie) ? cookie : 'en'
 }
 
 export function proxy(req: NextRequest) {
