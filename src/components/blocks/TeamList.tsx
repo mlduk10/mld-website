@@ -43,23 +43,16 @@ export async function TeamList({
             const hasBio = Boolean(m.bio && typeof m.bio === 'object')
             return (
               <li key={m.id} className="person" data-reveal>
-                <div className="person__photo">
-                  {isMedia(m.photo) ? (
+                {/* No photo uploaded: no placeholder, the card starts with the name. */}
+                {isMedia(m.photo) && (
+                  <div className="person__photo">
                     <Media
                       resource={m.photo}
-                      sizes="(min-width: 1068px) 25vw, (min-width: 734px) 33vw, 50vw"
+                      sizes="(min-width: 1068px) 280px, (min-width: 734px) 33vw, 100vw"
                       size="card"
                     />
-                  ) : (
-                    <span className="person__initials" aria-hidden="true">
-                      {m.name
-                        .split(/\s+/)
-                        .map((w) => w[0])
-                        .join('')
-                        .slice(0, 2)}
-                    </span>
-                  )}
-                </div>
+                  </div>
+                )}
                 <h3 className="person__name">{m.name}</h3>
                 {m.position && <p className="person__role">{m.position}</p>}
                 {m.shortBio && <p className="person__bio">{m.shortBio}</p>}

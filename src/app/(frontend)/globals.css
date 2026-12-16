@@ -1113,47 +1113,72 @@ html[lang^='zh'] .quote__text p {
 }
 
 /* ---------- Team ---------- */
+/* Cards are centred, and so is each row, so a short last row (or a team of two) sits in the middle. */
 .team {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 48px 28px;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 56px 32px;
+}
+.person {
+  flex: 0 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 .person__photo {
   position: relative;
+  width: 100%;
   aspect-ratio: 4 / 5;
   border-radius: var(--radius-sm);
   overflow: hidden;
   background: var(--bg-muted);
-  margin-bottom: 18px;
+  margin-bottom: 24px;
 }
 .tone-muted .person__photo {
   background: var(--bg-elevated);
 }
-.person__initials {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: 48px;
-  font-weight: 600;
-  color: var(--ink-3);
-  letter-spacing: 0.02em;
-}
 .person__name {
   font-size: 21px;
+  line-height: 1.25;
   letter-spacing: -0.015em;
 }
+html[lang^='zh'] .person__name {
+  letter-spacing: 0;
+}
 .person__role {
+  margin-top: 10px;
+  font-size: 17px;
+  line-height: 1.4;
   color: var(--ink-2);
-  margin-top: 4px;
 }
 .person__bio {
-  margin-top: 12px;
+  margin-top: 20px;
+  max-width: 36ch;
   font-size: 16px;
+  line-height: 1.5;
   color: var(--ink-2);
+}
+html[lang^='zh'] .person__bio {
+  max-width: 22em;
+}
+.person .link-arrow--button {
+  margin-top: 20px;
+}
+@media (max-width: 733px) {
+  .team {
+    gap: 48px;
+  }
+  .person {
+    flex-basis: 100%;
+    max-width: 360px;
+  }
 }
 .dialog {
   border: 0;
@@ -1182,7 +1207,11 @@ html[lang^='zh'] .quote__text p {
 .dialog__title {
   font-size: 30px;
   letter-spacing: -0.02em;
-  padding-right: 40px;
+  padding-inline: 40px;
+  text-align: center;
+}
+.dialog__title + .person__role {
+  text-align: center;
 }
 .dialog .prose {
   margin-top: 24px;
