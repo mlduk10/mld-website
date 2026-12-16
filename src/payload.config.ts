@@ -20,7 +20,7 @@ import { Users } from './collections/Users'
 import { Footer } from './globals/Footer'
 import { Header } from './globals/Header'
 import { Settings } from './globals/Settings'
-import { adminOrigins, serverUrl } from './lib/serverUrl'
+import { adminOrigins } from './lib/serverUrl'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -75,7 +75,12 @@ const email = process.env.SMTP_HOST
   : undefined
 
 export default buildConfig({
-  serverURL: serverUrl(),
+  // Left empty on purpose, so the admin calls its own address (e.g. image uploads ask the
+  // server for an upload link). With the domain set here, the admin on mld-website.netlify.app
+  // sent those calls to the domain, which the browser blocks. Payload then takes the address
+  // from each request, accepting only the addresses listed in csrf below (used, for example,
+  // in password-reset emails). Public links (sitemap, share images) still use serverUrl().
+  serverURL: '',
   // Saves from the admin are accepted only from these addresses (Payload's CSRF protection).
   csrf: adminOrigins(),
   routes: { admin: '/studio' },
