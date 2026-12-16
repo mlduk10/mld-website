@@ -7,6 +7,11 @@ import { TeamBio } from './TeamBio'
 import type { BlockOf } from './types'
 import { Section, SectionHead } from './Section'
 
+// Introductions up to this many characters fit inside the trimmed card text at every card width,
+// so they need no "Read more" link.
+const INTRO_FITS_EN = 140
+const INTRO_FITS_ZH = 60
+
 export async function TeamList({
   block,
   locale,
@@ -41,6 +46,11 @@ export async function TeamList({
         <ul className="team">
           {members.map((m) => {
             const hasBio = Boolean(m.bio && typeof m.bio === 'object')
+            // The card shows the introduction trimmed to a few lines so every card is the same
+            // size. When there is more to read, the full text opens in the biography window.
+            const intro = m.shortBio?.trim() ?? ''
+            const introIsLong = intro.length > (locale === 'zh' ? INTRO_FITS_ZH : INTRO_FITS_EN)
+            const hasMore = hasBio || introIsLong
             return (
               <li key={m.id} className="person" data-reveal>
                 {/* No photo uploaded: no placeholder, the card starts with the name. */}
@@ -48,23 +58,31 @@ export async function TeamList({
                   <div className="person__photo">
                     <Media
                       resource={m.photo}
-                      sizes="(min-width: 1068px) 280px, (min-width: 734px) 33vw, 100vw"
-                      size="card"
+                      sizes="128px"
+                      size="thumbnail"
                     />
                   </div>
                 )}
                 <h3 className="person__name">{m.name}</h3>
                 {m.position && <p className="person__role">{m.position}</p>}
-                {m.shortBio && <p className="person__bio">{m.shortBio}</p>}
-                {hasBio && (
-                  <TeamBio
-                    label={t.biography}
-                    closeLabel={t.close}
-                    name={m.name}
-                    role={m.position ?? ''}
-                  >
-                    <RichText data={m.bio} />
-                  </TeamBio>
+                {intro && <p className="person__bio">{intro}</p>}
+                {hasMore && (
+                  <div className="person__more">
+                    <TeamBio
+                      label={hasBio ? t.biography : t.readMore}
+                      closeLabel={t.close}
+                      name={m.name}
+                      role={m.position ?? ''}
+                    >
+                      {hasBio ? (
+                        <RichText data={m.bio} />
+                      ) : (
+                        <div className="prose">
+                          <p>{intro}</p>
+                        </div>
+                      )}
+                    </TeamBio>
+                  </div>
                 )}
               </li>
             )

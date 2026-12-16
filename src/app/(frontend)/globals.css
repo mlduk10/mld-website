@@ -1154,36 +1154,45 @@ html[lang^='zh'] .quote__text p {
 }
 
 /* ---------- Team ---------- */
-/* Cards are centred, and so is each row, so a short last row (or a team of two) sits in the middle. */
+/* Cards are tiles of one width and, within a row, one height. Introductions are trimmed to the
+   same number of lines and the full text opens in the biography window, so long and short
+   texts line up. The tracks collapse to the number of cards, so a group of two is centred. */
 .team {
+  --person-lines: 5;
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 360px));
   justify-content: center;
-  align-items: flex-start;
-  gap: 56px 32px;
+  gap: 24px;
 }
 .person {
-  flex: 0 1 280px;
-  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
+  min-width: 0;
+  padding: 36px 28px 30px;
+  border-radius: var(--radius);
+  background: var(--bg-muted);
 }
+.tone-muted .person {
+  background: var(--bg-elevated);
+}
+/* A round portrait keeps cards with and without a photo close in height. */
 .person__photo {
   position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  border-radius: var(--radius-sm);
+  flex: none;
+  width: 128px;
+  aspect-ratio: 1;
+  border-radius: 50%;
   overflow: hidden;
-  background: var(--bg-muted);
-  margin-bottom: 24px;
+  background: var(--bg);
+  margin-bottom: 22px;
 }
-.tone-muted .person__photo {
-  background: var(--bg-elevated);
+.person__photo img {
+  object-position: 50% 30%;
 }
 .person__name {
   font-size: 21px;
@@ -1193,32 +1202,47 @@ html[lang^='zh'] .quote__text p {
 html[lang^='zh'] .person__name {
   letter-spacing: 0;
 }
+/* Room for a two-line title on every card, so the introductions all start at the same height. */
 .person__role {
-  margin-top: 10px;
-  font-size: 17px;
+  margin-top: 8px;
+  min-height: calc(2 * 1.4em);
+  font-size: 16px;
   line-height: 1.4;
   color: var(--ink-2);
+  text-wrap: balance;
 }
 .person__bio {
-  margin-top: 20px;
-  max-width: 36ch;
-  font-size: 16px;
-  line-height: 1.5;
+  margin-top: 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  width: 100%;
+  font-size: 15px;
+  line-height: 1.55;
   color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--person-lines);
+  line-clamp: var(--person-lines);
+  overflow: hidden;
+  text-wrap: pretty;
 }
 html[lang^='zh'] .person__bio {
-  max-width: 22em;
+  line-height: 1.7;
 }
-.person .link-arrow--button {
-  margin-top: 20px;
+/* The link sits at the foot of the card, level across the row. */
+.person__more {
+  margin-top: auto;
+  padding-top: 18px;
+}
+.person__more .link-arrow--button {
+  margin-top: 0;
 }
 @media (max-width: 733px) {
   .team {
-    gap: 48px;
+    gap: 16px;
   }
   .person {
-    flex-basis: 100%;
-    max-width: 360px;
+    padding: 30px 22px 26px;
   }
 }
 .dialog {
@@ -1252,10 +1276,12 @@ html[lang^='zh'] .person__bio {
   text-align: center;
 }
 .dialog__title + .person__role {
+  min-height: 0;
   text-align: center;
 }
 .dialog .prose {
   margin-top: 24px;
+  text-align: start;
 }
 
 /* ---------- Contact ---------- */
