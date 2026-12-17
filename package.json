@@ -35,7 +35,7 @@
     "cross-env": "^7.0.3",
     "dotenv": "16.4.7",
     "graphql": "^16.8.1",
-    "next": "16.5.2",
+    "next": "16.5.3",
     "nodemailer": "^10.6.3",
     "payload": "3.94.2",
     "pg": "8.20.0",
@@ -50,12 +50,12 @@
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "4.5.2",
     "eslint": "^9.16.0",
-    "eslint-config-next": "16.5.2",
+    "eslint-config-next": "16.5.3",
     "prettier": "^3.4.2",
     "tsx": "4.23.15",
     "typescript": "5.7.3",
     "vite-tsconfig-paths": "6.0.5",
-    "vitest": "4.0.18",
+    "vitest": "4.1.12",
     "wrangler": "4.175.0"
   },
   "engines": {
@@ -70,7 +70,12 @@
       "workerd"
     ],
     "overrides": {
-      "dompurify": "^3.5.0"
+      "dompurify": "^3.5.0",
+      "vitest@>=2.1.0 <4.1.12": "4.1.12",
+      "@vitest/mocker@>=2.1.0 <4.1.12": "4.1.12",
+      "happy-dom@<21.0.4": "21.0.4",
+      "terser@>=5.0.0 <5.51.3": "5.51.4",
+      "esbuild@<0.25.0": "0.25.12"
     }
   },
   "private": true,

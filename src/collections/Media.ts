@@ -2,6 +2,32 @@ import type { CollectionConfig } from 'payload'
 import { anyone, isLoggedIn } from '../access'
 import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidate'
 
+const mediaPublicUrl = (process.env.MEDIA_PUBLIC_URL || '').trim().replace(/\/+$/, '')
+
+type ThumbnailDoc = {
+  filename?: string | null
+  prefix?: string | null
+  _objectKey?: string | null
+  sizes?: { thumbnail?: { filename?: string | null } | null } | null
+}
+
+/**
+ * Address of the small preview shown in the admin's media library and image fields. When photos
+ * are linked straight from the bucket (MEDIA_PUBLIC_URL), Payload's own /api/media/file/ address
+ * has nothing behind it, so the preview is linked from the bucket too, like every other size.
+ */
+const adminThumbnail = ({ doc }: { doc: Record<string, unknown> }): null | string => {
+  const d = doc as ThumbnailDoc
+  const filename = d.sizes?.thumbnail?.filename || d.filename
+  if (!filename) return null
+  if (!mediaPublicUrl) return `/api/media/file/${encodeURIComponent(filename)}`
+  const folder = [d.prefix, d._objectKey]
+    .map((part) => (part || '').replace(/^\/+|\/+$/g, ''))
+    .filter(Boolean)
+    .join('/')
+  return `${mediaPublicUrl}/${folder ? `${folder}/` : ''}${encodeURIComponent(filename)}`
+}
+
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: { en: 'Image', zh: '图片' }, plural: { en: 'Media library', zh: '媒体库' } },
@@ -54,14 +80,12 @@ export const Media: CollectionConfig = {
       { name: 'large', width: 1920 },
       { name: 'xlarge', width: 2880 },
     ],
-    adminThumbnail: 'thumbnail',
-    // Let browsers and Netlify's CDN keep photos for a day instead of asking the server for every
-    // photo again on each page view, then keep showing the copy they have while fetching a fresh
-    // one. A new upload always gets a new file name, so it appears at once. Netlify's image service
-    // passes Cache-Control on to the resized copies that next/image asks it for.
+    adminThumbnail,
+    // When photos are served through /api/media/file/ (no MEDIA_PUBLIC_URL), let browsers keep
+    // them for a day, then keep showing the copy they have while fetching a fresh one. A new
+    // upload always gets a new file name, so it appears at once.
     modifyResponseHeaders: ({ headers }) => {
       headers.set('Cache-Control', 'public, max-age=86400, stale-while-revalidate=2592000')
-      headers.set('Netlify-CDN-Cache-Control', 'public, durable, max-age=86400, stale-while-revalidate=2592000')
       return headers
     },
   },

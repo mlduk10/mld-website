@@ -21,6 +21,27 @@ const tooMany = (key: string) => {
   return recent.length > MAX_PER_WINDOW
 }
 
+type RateLimiter = { limit: (options: { key: string }) => Promise<{ success: boolean }> }
+
+/**
+ * Cloudflare's rate limiter (binding ENQUIRY_LIMITER in wrangler.jsonc), shared by every copy of
+ * the Worker. The counts kept above live in one copy only, and Cloudflare runs many copies, so on
+ * their own they would let a determined sender through. Returns false when the limiter is not
+ * available (local development, Node.js hosting) so the local count still applies.
+ */
+const tooManyAcrossWorkers = async (key: string): Promise<boolean> => {
+  try {
+    const { getCloudflareContext } = await import('@opennextjs/cloudflare')
+    const { env } = await getCloudflareContext({ async: true })
+    const limiter = (env as { ENQUIRY_LIMITER?: RateLimiter }).ENQUIRY_LIMITER
+    if (!limiter) return false
+    const { success } = await limiter.limit({ key })
+    return !success
+  } catch {
+    return false
+  }
+}
+
 const clean = (v: FormDataEntryValue | null, max: number) =>
   typeof v === 'string' ? v.replace(/\u0000/g, '').trim().slice(0, max) : ''
 
@@ -59,7 +80,7 @@ export async function submitEnquiry(_prev: EnquiryState, form: FormData): Promis
     h.get('x-real-ip') ||
     (h.get('x-forwarded-for') || '').split(',').pop()?.trim() ||
     'unknown'
-  if (tooMany(ip)) return { status: 'error' }
+  if (tooMany(ip) || (await tooManyAcrossWorkers(ip))) return { status: 'error' }
 
   try {
     const payload = await getPayloadClient()
