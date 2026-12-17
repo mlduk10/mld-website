@@ -9,7 +9,7 @@ export function CTA({ block, locale }: { block: BlockOf<'cta'>; locale: Locale }
       <div className="cta container" data-reveal>
         <h2 className="section-title">{block.heading}</h2>
         {block.intro && <p className="section-intro">{block.intro}</p>}
-        <LinkRow links={block.links} locale={locale} />
+        <LinkRow links={block.links} locale={locale} variant="feature" />
       </div>
     </Section>
   )

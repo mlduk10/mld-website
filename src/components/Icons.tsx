@@ -73,3 +73,8 @@ export const Pin = (p: SVGProps<SVGSVGElement>) => (
     <circle cx="12" cy="9.5" r="2.5" />
   </svg>
 )
+export const ArrowRight = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base({ width: 14, height: 14, strokeWidth: 1.8, ...p })}>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+)

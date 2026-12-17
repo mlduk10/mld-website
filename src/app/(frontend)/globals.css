@@ -28,7 +28,7 @@
   --tone-navy-bg: var(--navy);
   --tone-dark-bg: #000000;
 
-  --font-sans: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+  --font-sans: var(--font-inter, 'Inter'), -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
     'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
 
   --container: 1200px;
@@ -84,7 +84,6 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
 }
 html[lang^='zh'] body {
   letter-spacing: 0;
@@ -179,8 +178,8 @@ p {
   top: 0;
   z-index: 50;
   background: var(--nav-bg);
-  backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent);
 }
 .site-nav {
@@ -195,18 +194,59 @@ p {
 .site-logo {
   display: inline-flex;
   align-items: center;
+  gap: 10px;
   flex: none;
   height: 100%;
+  color: var(--nav-ink);
+}
+.site-logo:hover {
+  text-decoration: none;
+}
+.site-logo__mark {
+  display: inline-flex;
+  flex: none;
 }
 .site-logo img {
   height: 30px;
   width: auto;
 }
-.site-logo__text {
-  font-weight: 700;
-  font-size: 19px;
-  letter-spacing: 0.02em;
-  color: var(--nav-ink);
+/* The company name beside the mark: a firm first line and a quieter, tracked second line,
+   set tight so the pair reads as one lockup with the logo. */
+.site-logo__name {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 10px;
+  border-left: 1px solid color-mix(in srgb, var(--nav-ink) 16%, transparent);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.site-logo__name-main {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.site-logo__name-sub {
+  margin-top: 2px;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--nav-ink) 62%, transparent);
+}
+html[lang^='zh'] .site-logo__name-main {
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+html[lang^='zh'] .site-logo__name-sub {
+  font-size: 10.5px;
+  letter-spacing: 0.4em;
+}
+/* Between the phone menu and a full desktop bar there is room for the mark only. */
+@media (min-width: 834px) and (max-width: 1023px) {
+  .site-logo__name {
+    display: none;
+  }
 }
 .logo-dark {
   display: none !important;
@@ -252,6 +292,7 @@ html[lang^='zh'] .site-nav__links a {
   margin-left: 0;
 }
 .lang-switch {
+  white-space: nowrap;
   font-size: 13px;
   font-weight: 500;
   color: var(--nav-ink);
@@ -300,7 +341,14 @@ html[lang^='zh'] .site-nav__links a {
   .mobile-menu:not([hidden]) {
     display: block;
     position: fixed;
-    inset: var(--nav-h) 0 0 0;
+    top: var(--nav-h);
+    left: 0;
+    right: 0;
+    height: calc(100vh - var(--nav-h));
+    height: calc(100dvh - var(--nav-h));
+    z-index: 1;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     background: var(--bg);
     padding: 24px var(--gutter);
     overflow-y: auto;
@@ -328,6 +376,13 @@ html[lang^='zh'] .site-nav__links a {
   .site-header.is-open {
     background: var(--bg);
   }
+  /* A blurred header becomes the frame that a fixed panel inside it is measured against (Safari
+     applies this), which squeezed the menu to a sliver under the bar. While the menu is open the
+     bar is solid anyway, so the blur is switched off, and the panel's size is set outright. */
+  html.menu-shown .site-header {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
   html.menu-open {
     overflow: hidden;
   }
@@ -336,6 +391,91 @@ html[lang^='zh'] .site-nav__links a {
   from {
     opacity: 0;
     transform: translateY(-8px);
+  }
+}
+.mobile-menu__theme {
+  display: none;
+}
+
+/* ---------- Header on phones ----------
+   Everything in the bar has to fit at 320px wide (the smallest phones in use), in both
+   languages: the mark, the two-line company name, the language switch and the menu button.
+   The name is allowed to shrink rather than push the buttons off the screen. */
+@media (max-width: 833px) {
+  .site-nav {
+    gap: 12px;
+    padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+  }
+  .site-logo {
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: 8px;
+  }
+  .site-logo img {
+    height: 26px;
+  }
+  .site-logo__name {
+    min-width: 0;
+    padding-left: 8px;
+  }
+  .site-logo__name-main,
+  .site-logo__name-sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .site-logo__name-main {
+    font-size: 12.5px;
+  }
+  .site-logo__name-sub {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+  }
+  html[lang^='zh'] .site-logo__name-main {
+    font-size: 13.5px;
+  }
+  html[lang^='zh'] .site-logo__name-sub {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+  }
+  .site-nav__tools {
+    flex: none;
+    gap: 2px;
+  }
+  .lang-switch {
+    padding: 6px 8px;
+  }
+  /* The bar is glass on larger screens. On phones a lighter blur over a more solid colour looks
+     the same while scrolling and costs the phone far less work on every frame. */
+  .site-header {
+    background: color-mix(in srgb, var(--nav-bg) 55%, var(--bg));
+    -webkit-backdrop-filter: saturate(160%) blur(10px);
+    backdrop-filter: saturate(160%) blur(10px);
+  }
+  /* The theme setting at the foot of the menu, used on the narrowest phones (see below). */
+  .mobile-menu:not([hidden]) .mobile-menu__theme {
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line-soft);
+    font-size: 17px;
+    color: var(--ink-2);
+  }
+}
+/* Below 375px (iPhone SE first generation, small Android phones) the theme button moves from
+   the bar into the menu, which keeps the full company name readable beside the logo. */
+@media (max-width: 374px) {
+  .theme-btn--bar {
+    display: none;
+  }
+  .mobile-menu:not([hidden]) .mobile-menu__theme {
+    display: flex;
+  }
+  .site-logo__name-main {
+    font-size: 12px;
+  }
+  html[lang^='zh'] .site-logo__name-main {
+    font-size: 13px;
   }
 }
 
@@ -1113,36 +1253,45 @@ html[lang^='zh'] .quote__text p {
 }
 
 /* ---------- Team ---------- */
-/* Cards are centred, and so is each row, so a short last row (or a team of two) sits in the middle. */
+/* Cards are tiles of one width and, within a row, one height. Introductions are trimmed to the
+   same number of lines and the full text opens in the biography window, so long and short
+   texts line up. The tracks collapse to the number of cards, so a group of two is centred. */
 .team {
+  --person-lines: 5;
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 360px));
   justify-content: center;
-  align-items: flex-start;
-  gap: 56px 32px;
+  gap: 24px;
 }
 .person {
-  flex: 0 1 280px;
-  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
+  min-width: 0;
+  padding: 36px 28px 30px;
+  border-radius: var(--radius);
+  background: var(--bg-muted);
 }
+.tone-muted .person {
+  background: var(--bg-elevated);
+}
+/* A round portrait keeps cards with and without a photo close in height. */
 .person__photo {
   position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  border-radius: var(--radius-sm);
+  flex: none;
+  width: 128px;
+  aspect-ratio: 1;
+  border-radius: 50%;
   overflow: hidden;
-  background: var(--bg-muted);
-  margin-bottom: 24px;
+  background: var(--bg);
+  margin-bottom: 22px;
 }
-.tone-muted .person__photo {
-  background: var(--bg-elevated);
+.person__photo img {
+  object-position: 50% 30%;
 }
 .person__name {
   font-size: 21px;
@@ -1152,32 +1301,47 @@ html[lang^='zh'] .quote__text p {
 html[lang^='zh'] .person__name {
   letter-spacing: 0;
 }
+/* Room for a two-line title on every card, so the introductions all start at the same height. */
 .person__role {
-  margin-top: 10px;
-  font-size: 17px;
+  margin-top: 8px;
+  min-height: calc(2 * 1.4em);
+  font-size: 16px;
   line-height: 1.4;
   color: var(--ink-2);
+  text-wrap: balance;
 }
 .person__bio {
-  margin-top: 20px;
-  max-width: 36ch;
-  font-size: 16px;
-  line-height: 1.5;
+  margin-top: 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  width: 100%;
+  font-size: 15px;
+  line-height: 1.55;
   color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--person-lines);
+  line-clamp: var(--person-lines);
+  overflow: hidden;
+  text-wrap: pretty;
 }
 html[lang^='zh'] .person__bio {
-  max-width: 22em;
+  line-height: 1.7;
 }
-.person .link-arrow--button {
-  margin-top: 20px;
+/* The link sits at the foot of the card, level across the row. */
+.person__more {
+  margin-top: auto;
+  padding-top: 18px;
+}
+.person__more .link-arrow--button {
+  margin-top: 0;
 }
 @media (max-width: 733px) {
   .team {
-    gap: 48px;
+    gap: 16px;
   }
   .person {
-    flex-basis: 100%;
-    max-width: 360px;
+    padding: 30px 22px 26px;
   }
 }
 .dialog {
@@ -1211,10 +1375,12 @@ html[lang^='zh'] .person__bio {
   text-align: center;
 }
 .dialog__title + .person__role {
+  min-height: 0;
   text-align: center;
 }
 .dialog .prose {
   margin-top: 24px;
+  text-align: start;
 }
 
 /* ---------- Contact ---------- */
@@ -1589,6 +1755,14 @@ html[lang^='zh'] .site-footer {
   opacity: 1;
   transform: none;
 }
+/* Phones scroll quickly: text arrives a little sooner and settles faster so it is never caught
+   half-faded under the reader's thumb. */
+@media (max-width: 733px) {
+  .js-reveal [data-reveal] {
+    transform: translateY(10px);
+    transition-duration: 0.4s;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1596,6 +1770,137 @@ html[lang^='zh'] .site-footer {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Hero actions and arrow-chip buttons ----------
+   On a cover hero the headline keeps the top of the photo and the actions rest together at the
+   foot of the image in a frosted capsule, like a dock. The filled button carries a round arrow
+   chip; the secondary link shares the capsule as a quiet glass pill. The same chip button closes
+   the page in the call-to-action section. */
+.hero--cover {
+  flex-direction: column;
+  align-items: stretch;
+}
+.hero__dock {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: auto;
+  padding-top: 32px;
+  padding-bottom: clamp(28px, 6vh, 64px);
+}
+.link-row--dock {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(16, 22, 38, 0.32);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 24px 60px -28px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  animation: dock-in 0.9s var(--ease) 0.35s both;
+}
+.link-row--dock .link-arrow {
+  min-height: 48px;
+  padding: 0 22px 0 20px;
+  border-radius: 999px;
+  font-size: 17px;
+  color: #fff;
+  transition: background-color 0.25s var(--ease);
+}
+.link-row--dock .link-arrow:hover {
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.12);
+}
+.link-row--dock .link-arrow:focus-visible,
+.link-row--dock .btn:focus-visible {
+  outline-color: #fff;
+  border-radius: 999px;
+}
+.link-row--feature {
+  margin-top: 32px;
+}
+.btn--chip {
+  gap: 14px;
+  min-height: 48px;
+  padding: 6px 6px 6px 24px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+.btn__chip {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--btn-ink);
+  color: var(--btn-bg);
+  overflow: hidden;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hero--cover .btn__chip {
+  background: var(--navy);
+  color: #fff;
+}
+.btn__chip svg {
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.btn--chip:hover .btn__chip {
+  transform: scale(1.06);
+}
+.btn--chip:hover .btn__chip svg {
+  transform: translateX(2px);
+}
+@keyframes dock-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+/* Phones: the capsule becomes a rounded card with the actions stacked, in easy reach of the thumb. */
+@media (max-width: 519px) {
+  .hero__dock {
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+  .link-row--dock {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    border-radius: 28px;
+    padding: 8px;
+  }
+  .link-row--dock .btn--chip {
+    justify-content: space-between;
+  }
+  .link-row--dock .link-arrow {
+    justify-content: center;
+  }
+  /* A smaller blur radius: the same frosted look over the photo at a fraction of the cost. */
+  .link-row--dock {
+    background: rgba(16, 22, 38, 0.42);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    backdrop-filter: blur(12px) saturate(150%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .link-row--dock {
+    animation: none;
+  }
+  .btn__chip,
+  .btn__chip svg {
+    transition: none;
+  }
+  .btn--chip:hover .btn__chip,
+  .btn--chip:hover .btn__chip svg {
+    transform: none;
   }
 }
 
@@ -1926,28 +2231,69 @@ img[data-pending] {
   .tiles--compact .tile {
     min-height: 320px;
   }
-  /* Footer: readable text and links that are easy to tap (about 40px high). */
+  /* Footer: compact. The link lists sit side by side, the office details run across the full
+     width beneath them, and the legal lines are set small at the foot. Links keep a tap area of
+     about 32px. */
   .site-footer {
-    font-size: 14px;
+    font-size: 13px;
+    line-height: 1.45;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
   }
-  .site-footer__columns li + li,
+  html[lang^='zh'] .site-footer {
+    font-size: 13.5px;
+  }
+  .union-rule {
+    margin-bottom: 20px;
+  }
+  .site-footer__statement {
+    padding-bottom: 14px;
+  }
+  .site-footer__columns {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 20px 16px;
+    padding: 18px 0;
+  }
+  .site-footer__columns > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .site-footer__heading {
+    margin-bottom: 2px;
+  }
   .site-footer li + li {
     margin-top: 0;
   }
-  .site-footer__columns a {
-    display: inline-block;
-    padding-block: 8px;
-  }
-  .site-footer__heading {
-    margin-bottom: 4px;
-  }
-  .site-footer address a {
+  .site-footer__columns li a {
     display: inline-block;
     padding-block: 6px;
   }
+  .site-footer address {
+    line-height: 1.5;
+  }
+  .site-footer address a {
+    display: inline-block;
+    padding-block: 4px;
+  }
+  .site-footer__social {
+    margin-top: 4px;
+  }
+  .site-footer__legal {
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 14px;
+  }
   .site-footer__legal ul a {
     display: inline-block;
-    padding-block: 8px;
+    padding-block: 6px;
+  }
+  /* The three legal links stay on one line down to 320px. */
+  .site-footer__legal li + li {
+    margin-left: 8px;
+    padding-left: 8px;
+  }
+  .site-footer__disclosure {
+    margin-top: 6px;
+    font-size: 11.5px;
+    line-height: 1.5;
   }
 }
 
@@ -1963,4 +2309,20 @@ img[data-pending] {
     opacity: 1;
     transform: none;
   }
+}
+
+/* ---------- Performance ----------
+   Light and dark switch in one frame: no element fades on its own while the theme changes. */
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+/* Looping decorations rest while the page scrolls and while they are off screen (see
+   MotionBudget.tsx), so scrolling never waits for them to be repainted. */
+.is-scrolling :is(.btn-button, .btn-outline)::before,
+:is(.btn-button, .btn-outline).is-offscreen::before,
+.is-scrolling :is(.card__media, .tile__media, .person__photo, .gallery__media, .split__media, .contact__image, .detail-hero__frame),
+:is(.card__media, .tile__media, .person__photo, .gallery__media, .split__media, .contact__image, .detail-hero__frame).is-offscreen {
+  animation-play-state: paused;
 }

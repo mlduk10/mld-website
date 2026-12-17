@@ -18,8 +18,12 @@ export function Hero({ block, locale, first }: { block: BlockOf<'hero'>; locale:
           {block.eyebrow && <p className="eyebrow eyebrow--on-image">{block.eyebrow}</p>}
           <Heading className="hero__title">{block.heading}</Heading>
           {block.subheading && <p className="hero__sub">{block.subheading}</p>}
-          <LinkRow links={block.links} locale={locale} />
         </div>
+        {block.links?.length ? (
+          <div className="hero__dock container">
+            <LinkRow links={block.links} locale={locale} variant="dock" />
+          </div>
+        ) : null}
       </section>
     )
   }
