@@ -96,8 +96,11 @@ export async function LaunchChecklist({ payload, i18n, user }: ServerProps) {
     },
   ]
 
-  // NETLIFY is set during builds; SITE_ID is also set while the site runs.
-  const onNetlify = Boolean(process.env.NETLIFY || process.env.SITE_ID)
+  // Hosts without a lasting disk, where uploads must go to the bucket. NETLIFY is set during
+  // Netlify builds and SITE_ID while the site runs there.
+  const onNetlify =
+    Boolean(process.env.NETLIFY || process.env.SITE_ID) ||
+    (typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers')
   const urlSet = Boolean(process.env.NEXT_PUBLIC_SERVER_URL?.trim())
   const temporary = onTemporaryAddress()
   const hasStorage = Boolean(process.env.S3_BUCKET)

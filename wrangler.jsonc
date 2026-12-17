@@ -1,0 +1,42 @@
+// Cloudflare Workers settings for the MLD website. Setup guide: docs/cloudflare-setup.md
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mld-website",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Built pages, scripts and styles.
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  // The *.workers.dev address is for checking the site before the domain is moved; it is turned
+  // off once mldstar.co.uk points here. Per-version preview addresses are not needed.
+  "workers_dev": true,
+  "preview_urls": false,
+  // Settings that are not secret. Secrets (PAYLOAD_SECRET, S3 keys, SMTP password) are added in
+  // the Cloudflare dashboard, never here.
+  "vars": {
+    "NEXT_PUBLIC_SERVER_URL": "https://mldstar.co.uk",
+    "S3_BUCKET": "mld-media",
+    "S3_REGION": "auto",
+    "S3_ENDPOINT": "https://2bd863eeffed974d7ffae902d3fee500.r2.cloudflarestorage.com",
+    "S3_FORCE_PATH_STYLE": "false",
+    "S3_CLIENT_UPLOADS": "true",
+    // The bucket's public custom domain: photos are linked from here (see the guide, step 4).
+    "MEDIA_PUBLIC_URL": "https://media.mldstar.co.uk",
+  },
+  // Database: Hyperdrive keeps warm connections to Neon. The id is not secret.
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "HYPERDRIVE_ID" }],
+  // Next.js page cache (OpenNext): pages in an R2 bucket (create it once, see the guide), and
+  // the refresh queue and record of content saves in Durable Objects (created automatically).
+  "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "mld-next-cache" }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" },
+      { "name": "NEXT_TAG_CACHE_DO_SHARDED", "class_name": "DOShardedTagCache" },
+    ],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler", "DOShardedTagCache"] }],
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "mld-website" }],
+  // Resized images for next/image (Cloudflare Images; 5,000 new sizes a month are included).
+  "images": { "binding": "IMAGES" },
+}
