@@ -91,8 +91,13 @@ sign in on a host that can check the old form, which Netlify can.
    - `PAYLOAD_SECRET`
    - `S3_ACCESS_KEY_ID`
    - `S3_SECRET_ACCESS_KEY`
-   - Only if Netlify has them: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`,
-     `EMAIL_FROM`, `EMAIL_FROM_NAME`
+   - For email (enquiry notifications and password resets): `SMTP_HOST`, `SMTP_PORT`,
+     `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and optionally `EMAIL_FROM` and `EMAIL_FROM_NAME`.
+     Add all of them as type **Secret**, including the ones that are not really secret: a
+     Variable of type **Text** added here is removed by the next deploy unless `keep_vars` is
+     on in `wrangler.jsonc` (it is). Use either port `465` with `SMTP_SECURE` = `true`, or port
+     `587` with `SMTP_SECURE` = `false` (the connection is then secured with STARTTLS). Port 25
+     cannot be used from a Worker. Without `EMAIL_FROM`, email is sent from `SMTP_USER`.
 
    The settings that are not secret (site address, bucket name, R2 endpoint, photo address) are
    already in `wrangler.jsonc`. Do not add them in the dashboard; each deploy would replace them.

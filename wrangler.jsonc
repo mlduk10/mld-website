@@ -16,6 +16,9 @@
   ],
   "workers_dev": false,
   "preview_urls": false,
+  // Keep the Variables added in the Cloudflare dashboard when deploying. Without this, every
+  // deploy replaces them with the "vars" below (secrets are always kept).
+  "keep_vars": true,
   // Settings that are not secret. Secrets (PAYLOAD_SECRET, S3 keys, SMTP password) are added in
   // the Cloudflare dashboard, never here.
   "vars": {
