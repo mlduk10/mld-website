@@ -34,7 +34,7 @@ database does not have to open a new connection from scratch.
 3. Name: `mld-neon`. Paste the connection string. The other connection fields fill in from it.
 4. Under **Caching**, turn caching **off**, so the Studio always shows what was just saved.
 5. Create it, then copy the configuration **ID** (a 32-character code) and send it to Claude. It is
-   not secret. Claude puts it in `wrangler.jsonc`, replacing `HYPERDRIVE_ID`.
+   not secret. Claude puts it in `wrangler.jsonc` (done: `2ac8d9d8…`).
 
 ## 3. Create the page-cache bucket
 
