@@ -104,6 +104,11 @@ export async function LaunchChecklist({ payload, i18n, user }: ServerProps) {
   const urlSet = Boolean(process.env.NEXT_PUBLIC_SERVER_URL?.trim())
   const temporary = onTemporaryAddress()
   const hasStorage = Boolean(process.env.S3_BUCKET)
+  const onWorker = typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers'
+  // A user name without a password (or the reverse) cannot sign in, so all three are needed.
+  const smtpMissing = ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS'].filter(
+    (key) => !process.env[key]?.trim(),
+  )
   const server: Item[] = [
     {
       ok: urlSet && !temporary,
@@ -132,14 +137,14 @@ export async function LaunchChecklist({ payload, i18n, user }: ServerProps) {
           : '连接图片存储（Cloudflare R2 存储桶的 S3_* 设置）。未连接时，上传的图片会丢失。',
     },
     {
-      ok: Boolean(process.env.SMTP_HOST),
+      ok: !smtpMissing.length,
       level: 'required',
-      en: process.env.SMTP_HOST
+      en: !smtpMissing.length
         ? 'Email sending is connected.'
-        : 'Connect email sending (SMTP_* settings). Needed for enquiry notifications and password resets.',
-      zh: process.env.SMTP_HOST
+        : `Connect email sending: ${smtpMissing.join(', ')} ${smtpMissing.length > 1 ? 'are' : 'is'} not set. Needed for enquiry notifications and password resets.${onWorker ? ' In Cloudflare, add the SMTP_* settings as type Secret: Variables of type Text added in the dashboard are removed by the next deploy.' : ''}`,
+      zh: !smtpMissing.length
         ? '邮件发送服务已连接。'
-        : '连接邮件发送服务（SMTP_* 设置），用于咨询通知和重置密码。',
+        : `连接邮件发送服务：尚未设置 ${smtpMissing.join('、')}。咨询通知和重置密码需要此服务。${onWorker ? '请在 Cloudflare 中以“密钥”（Secret）类型添加 SMTP_* 设置：在控制台中添加的“文本”类型变量会在下次部署时被删除。' : ''}`,
     },
     {
       ok: (process.env.PAYLOAD_SECRET || '').length >= 32,

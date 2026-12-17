@@ -21,6 +21,7 @@ import { Footer } from './globals/Footer'
 import { Header } from './globals/Header'
 import { Settings } from './globals/Settings'
 import { adminOrigins } from './lib/serverUrl'
+import { workerSmtpAdapter } from './lib/workerEmail'
 import { workerPg } from './lib/workerPg'
 
 const filename = fileURLToPath(import.meta.url)
@@ -48,9 +49,12 @@ if (isWorkerd) {
   for (const [key, value] of Object.entries(env as Record<string, unknown>)) {
     if (typeof value === 'string' && !process.env[key]) process.env[key] = value
   }
-  const missing = ['PAYLOAD_SECRET', 'S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'].filter(
-    (key) => !process.env[key],
-  )
+  const missing = [
+    'PAYLOAD_SECRET',
+    'S3_BUCKET',
+    'S3_ACCESS_KEY_ID',
+    'S3_SECRET_ACCESS_KEY',
+  ].filter((key) => !process.env[key])
   if (missing.length) {
     console.error(
       `Missing Worker settings: ${missing.join(', ')}. Add them in Cloudflare: Workers & Pages → mld-website → Settings → Variables and Secrets.`,
@@ -103,18 +107,37 @@ if (isWorkerd) {
   )
 }
 
-const email = process.env.SMTP_HOST
-  ? nodemailerAdapter({
-      defaultFromAddress: process.env.EMAIL_FROM || 'no-reply@example.com',
-      defaultFromName: process.env.EMAIL_FROM_NAME || 'MLD Website',
-      transportOptions: {
-        host: process.env.SMTP_HOST,
-        port: Number(process.env.SMTP_PORT || 587),
-        secure: process.env.SMTP_SECURE === 'true',
-        auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-      },
-    })
-  : undefined
+// Email (enquiry notifications, password resets). The sender defaults to the SMTP account itself,
+// which mail servers accept; EMAIL_FROM can name another address the account may send from.
+const smtpPort = Number(process.env.SMTP_PORT || 587)
+const smtpSecure = (process.env.SMTP_SECURE || '').trim().toLowerCase()
+const smtpSettings = {
+  host: (process.env.SMTP_HOST || '').trim(),
+  port: smtpPort,
+  // Port 465 is encrypted from the start, so it counts as secure when SMTP_SECURE is not set.
+  secure: smtpSecure ? smtpSecure === 'true' : smtpPort === 465,
+  user: (process.env.SMTP_USER || '').trim(),
+  pass: process.env.SMTP_PASS || '',
+}
+const emailFrom = {
+  defaultFromAddress:
+    (process.env.EMAIL_FROM || '').trim() || smtpSettings.user || 'no-reply@example.com',
+  defaultFromName: process.env.EMAIL_FROM_NAME || 'MLD Website',
+}
+const email = !smtpSettings.host
+  ? undefined
+  : isWorkerd
+    ? // Nodemailer cannot open secure connections inside a Worker (see src/lib/smtp.ts).
+      workerSmtpAdapter({ ...smtpSettings, ...emailFrom })
+    : nodemailerAdapter({
+        ...emailFrom,
+        transportOptions: {
+          host: smtpSettings.host,
+          port: smtpSettings.port,
+          secure: smtpSettings.secure,
+          auth: { user: smtpSettings.user, pass: smtpSettings.pass },
+        },
+      })
 
 export default buildConfig({
   // Left empty on purpose, so the admin calls its own address (e.g. image uploads ask the
