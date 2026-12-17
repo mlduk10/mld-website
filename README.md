@@ -65,7 +65,18 @@ Other commands: `pnpm test` (unit tests), `pnpm generate:types` (after changing 
 
 ## Deployment
 
-### Option A: Netlify + Neon Postgres + Cloudflare R2
+### Option A: Cloudflare Workers + Neon Postgres + Cloudflare R2 (Workers Paid, $5 a month)
+
+The step-by-step guide, including moving the domain from Netlify, is in
+[docs/cloudflare-setup.md](docs/cloudflare-setup.md). In short: create a Hyperdrive configuration for
+the Neon database, an R2 bucket `mld-next-cache` for the page cache and a public custom domain for the
+photo bucket, then import this repository in Workers & Pages with build command
+`pnpm build:cloudflare` and deploy command `pnpm deploy:cloudflare`. Settings that are not secret are in
+`wrangler.jsonc`; secrets are added in the Cloudflare dashboard.
+
+### Option A2: Netlify + Neon Postgres + Cloudflare R2
+
+The Free plan works but shows a "Powered by Netlify" badge on the site.
 
 The full step-by-step guide is in [docs/netlify-setup.md](docs/netlify-setup.md). In short:
 

@@ -51,9 +51,10 @@ export async function submitEnquiry(_prev: EnquiryState, form: FormData): Promis
   if (!name || !message || !consent || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { status: 'invalid' }
 
   const h = await headers()
-  // Prefer the address set by the host (Netlify), which visitors cannot forge; the first
-  // X-Forwarded-For entry is supplied by the client and can be changed on every request.
+  // Prefer the address set by the host (Cloudflare or Netlify), which visitors cannot forge; the
+  // first X-Forwarded-For entry is supplied by the client and can be changed on every request.
   const ip =
+    h.get('cf-connecting-ip') ||
     h.get('x-nf-client-connection-ip') ||
     h.get('x-real-ip') ||
     (h.get('x-forwarded-for') || '').split(',').pop()?.trim() ||

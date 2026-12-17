@@ -24,7 +24,7 @@ export async function LaunchChecklist({ payload, i18n, user }: ServerProps) {
   const isAdmin = (user as { role?: string } | null | undefined)?.role === 'admin'
   const admin = payload.config.routes.admin
 
-  const [settings, visibleTeam, projects, exampleProject, adminCount] = await Promise.all([
+  const [settings, visibleTeam, projects, adminCount] = await Promise.all([
     payload.findGlobal({ slug: 'settings', locale: 'en', depth: 0, overrideAccess: true }),
     payload.count({
       collection: 'team',
@@ -34,11 +34,6 @@ export async function LaunchChecklist({ payload, i18n, user }: ServerProps) {
     payload.count({
       collection: 'projects',
       where: { _status: { equals: 'published' } },
-      overrideAccess: true,
-    }),
-    payload.count({
-      collection: 'projects',
-      where: { slug: { equals: 'example-project' } },
       overrideAccess: true,
     }),
     payload.count({
@@ -99,17 +94,13 @@ export async function LaunchChecklist({ payload, i18n, user }: ServerProps) {
       zh: '至少发布一个真实项目（项目）。',
       href: `${admin}/collections/projects`,
     },
-    {
-      ok: exampleProject.totalDocs === 0,
-      level: 'recommended',
-      en: 'Delete the draft “Example project” once real projects are added.',
-      zh: '添加真实项目后，删除“示例项目”草稿。',
-      href: `${admin}/collections/projects`,
-    },
   ]
 
-  // NETLIFY is set during builds; SITE_ID is also set while the site runs.
-  const onNetlify = Boolean(process.env.NETLIFY || process.env.SITE_ID)
+  // Hosts without a lasting disk, where uploads must go to the bucket. NETLIFY is set during
+  // Netlify builds and SITE_ID while the site runs there.
+  const onNetlify =
+    Boolean(process.env.NETLIFY || process.env.SITE_ID) ||
+    (typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers')
   const urlSet = Boolean(process.env.NEXT_PUBLIC_SERVER_URL?.trim())
   const temporary = onTemporaryAddress()
   const hasStorage = Boolean(process.env.S3_BUCKET)

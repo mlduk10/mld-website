@@ -21,11 +21,29 @@ import { Footer } from './globals/Footer'
 import { Header } from './globals/Header'
 import { Settings } from './globals/Settings'
 import { adminOrigins } from './lib/serverUrl'
+import { workerPg } from './lib/workerPg'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 const plugins: Plugin[] = []
+
+const mediaPublicUrl = (process.env.MEDIA_PUBLIC_URL || '').trim().replace(/\/+$/, '')
+
+// True inside the deployed Cloudflare Worker (and `pnpm preview`); false in `next build`, the
+// Payload CLI (migrations, seeding), local development and any Node.js hosting.
+const isWorkerd = typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers'
+
+// On Cloudflare the database is reached through Hyperdrive (binding HYPERDRIVE in
+// wrangler.jsonc), which keeps warm connections to Neon close to it. Everywhere else, or if
+// the binding is missing, DATABASE_URL is used directly.
+let databaseUrl = process.env.DATABASE_URL || ''
+if (isWorkerd) {
+  const { getCloudflareContext } = await import('@opennextjs/cloudflare')
+  const { env } = await getCloudflareContext({ async: true })
+  const hyperdrive = (env as { HYPERDRIVE?: { connectionString: string } }).HYPERDRIVE
+  if (hyperdrive?.connectionString) databaseUrl = hyperdrive.connectionString
+}
 
 // Media storage: any S3-compatible bucket (Cloudflare R2, AWS S3, Alibaba Cloud OSS).
 // Falls back to the local disk when it is not configured (local development only). The plugin is
@@ -37,7 +55,18 @@ const plugins: Plugin[] = []
       // Keep the storage fields (such as the object key) in the database schema whether or not
       // the bucket is configured, so migrations are the same everywhere.
       alwaysInsertFields: true,
-      collections: { media: true },
+      collections: {
+        // With MEDIA_PUBLIC_URL set (e.g. https://media.mldstar.co.uk, the bucket's public custom
+        // domain), photos are linked straight from the bucket: Cloudflare serves them from its
+        // cache and resizes them for next/image. Otherwise they are served through /api/media/file/.
+        media: mediaPublicUrl
+          ? {
+              disablePayloadAccessControl: true,
+              generateFileURL: ({ filename, prefix }) =>
+                `${mediaPublicUrl}/${prefix ? `${prefix}/` : ''}${encodeURIComponent(filename)}`,
+            }
+          : true,
+      },
       bucket: process.env.S3_BUCKET || '',
       config: {
         region: process.env.S3_REGION || 'auto',
@@ -53,8 +82,8 @@ const plugins: Plugin[] = []
           secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
         },
       },
-      // Upload straight from the browser to the bucket. Netlify functions reject request bodies
-      // over about 4.5 MB, which many photos exceed. The bucket needs a CORS rule for this
+      // Upload straight from the browser to the bucket. Netlify functions and Workers limit the
+      // size of request bodies, which many photos exceed. The bucket needs a CORS rule for this
       // (see docs/netlify-setup.md).
       clientUploads: process.env.S3_CLIENT_UPLOADS !== 'false',
     }),
@@ -144,13 +173,21 @@ export default buildConfig({
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
+  // Cloudflare Workers cannot compute password hashes with more than 100,000 PBKDF2 iterations
+  // (Payload's default is 600,000). Older hashes are upgraded automatically at the next sign-in
+  // on a Node.js host; see docs/cloudflare-setup.md.
+  auth: { passwordHashIterations: 100000 },
   db: postgresAdapter({
-    pool: { connectionString: process.env.DATABASE_URL || '' },
+    pool: { connectionString: databaseUrl },
+    // In a Worker, one database connection per operation instead of a shared pool
+    // (see src/lib/workerPg.ts).
+    pg: isWorkerd ? workerPg : undefined,
     // Schema changes are applied by migrations in production; push in development only.
     push: process.env.NODE_ENV !== 'production',
   }),
   email,
-  sharp,
+  // Not available in the Cloudflare Worker (see next.config.ts).
+  sharp: sharp || undefined,
   plugins,
   graphQL: { disable: true },
   upload: { limits: { fileSize: 20_000_000 } },
