@@ -43,6 +43,19 @@ if (isWorkerd) {
   const { env } = await getCloudflareContext({ async: true })
   const hyperdrive = (env as { HYPERDRIVE?: { connectionString: string } }).HYPERDRIVE
   if (hyperdrive?.connectionString) databaseUrl = hyperdrive.connectionString
+  // The Worker's settings and secrets, in case this file is loaded before they are copied into
+  // process.env.
+  for (const [key, value] of Object.entries(env as Record<string, unknown>)) {
+    if (typeof value === 'string' && !process.env[key]) process.env[key] = value
+  }
+  const missing = ['PAYLOAD_SECRET', 'S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'].filter(
+    (key) => !process.env[key],
+  )
+  if (missing.length) {
+    console.error(
+      `Missing Worker settings: ${missing.join(', ')}. Add them in Cloudflare: Workers & Pages → mld-website → Settings → Variables and Secrets.`,
+    )
+  }
 }
 
 // Media storage: any S3-compatible bucket (Cloudflare R2, AWS S3, Alibaba Cloud OSS).
