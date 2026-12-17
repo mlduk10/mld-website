@@ -8,9 +8,9 @@
   // Built pages, scripts and styles.
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
-  // The *.workers.dev address is for checking the site before the domain is moved; it is turned
-  // off once mldstar.co.uk points here. Per-version preview addresses are not needed.
-  "workers_dev": true,
+  // Served on mldstar.co.uk and www.mldstar.co.uk only (custom domains, set in the dashboard).
+  // The *.workers.dev address is off so search engines see one copy of the site.
+  "workers_dev": false,
   "preview_urls": false,
   // Settings that are not secret. Secrets (PAYLOAD_SECRET, S3 keys, SMTP password) are added in
   // the Cloudflare dashboard, never here.
