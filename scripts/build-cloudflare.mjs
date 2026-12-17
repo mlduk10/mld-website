@@ -6,8 +6,9 @@ import { readFileSync } from 'node:fs'
 
 const run = (cmd, env = {}) => execSync(cmd, { stdio: 'inherit', env: { ...process.env, ...env } })
 
-// The site address and the photo address are also needed while building (for links, the sitemap
-// and next/image), so they are taken from the "vars" in wrangler.jsonc unless set for the build.
+// Pages are first rendered while building, so the build needs the same non-secret settings as the
+// Worker (site address, photo bucket and photo address): they are taken from the "vars" in
+// wrangler.jsonc unless set for the build.
 const wranglerVars = () => {
   const text = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8')
     .split('\n')
@@ -18,8 +19,8 @@ const wranglerVars = () => {
 }
 const vars = wranglerVars()
 const buildEnv = { BUILD_TARGET: 'cloudflare' }
-for (const key of ['NEXT_PUBLIC_SERVER_URL', 'MEDIA_PUBLIC_URL']) {
-  if (!process.env[key] && vars[key]) buildEnv[key] = vars[key]
+for (const [key, value] of Object.entries(vars)) {
+  if (!process.env[key]) buildEnv[key] = String(value)
 }
 
 if (!process.env.DATABASE_URL) {
