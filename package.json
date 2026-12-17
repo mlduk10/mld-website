@@ -19,7 +19,7 @@
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
     "build:deploy": "node scripts/build-deploy.mjs",
     "build:cloudflare": "node scripts/build-cloudflare.mjs",
-    "deploy:cloudflare": "opennextjs-cloudflare deploy",
+    "deploy:cloudflare": "cross-env CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://unused:unused@127.0.0.1:5432/unused opennextjs-cloudflare deploy",
     "preview:cloudflare": "cross-env BUILD_TARGET=cloudflare opennextjs-cloudflare build && opennextjs-cloudflare preview"
   },
   "dependencies": {
