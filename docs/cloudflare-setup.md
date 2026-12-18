@@ -97,7 +97,9 @@ sign in on a host that can check the old form, which Netlify can.
      Variable of type **Text** added here is removed by the next deploy unless `keep_vars` is
      on in `wrangler.jsonc` (it is). Use either port `465` with `SMTP_SECURE` = `true`, or port
      `587` with `SMTP_SECURE` = `false` (the connection is then secured with STARTTLS). Port 25
-     cannot be used from a Worker. Without `EMAIL_FROM`, email is sent from `SMTP_USER`.
+     cannot be used from a Worker. Without `EMAIL_FROM`, email is sent from `SMTP_USER` if it is an email
+     address, otherwise from `no-reply@` the site's domain. With Resend, set `EMAIL_FROM` to an
+     address on the verified domain, e.g. `info@mldstar.co.uk`.
 
    The settings that are not secret (site address, bucket name, R2 endpoint, photo address) are
    already in `wrangler.jsonc`. Do not add them in the dashboard; each deploy would replace them.
