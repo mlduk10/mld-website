@@ -119,9 +119,20 @@ const smtpSettings = {
   user: (process.env.SMTP_USER || '').trim(),
   pass: process.env.SMTP_PASS || '',
 }
+// Without EMAIL_FROM: the SMTP account when it is an email address (Microsoft 365, Google
+// Workspace), otherwise no-reply@ the site's domain (Resend's user name is just "resend").
+const siteDomain = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_SERVER_URL || '').hostname.replace(/^www\./, '')
+  } catch {
+    return ''
+  }
+})()
 const emailFrom = {
   defaultFromAddress:
-    (process.env.EMAIL_FROM || '').trim() || smtpSettings.user || 'no-reply@example.com',
+    (process.env.EMAIL_FROM || '').trim() ||
+    (smtpSettings.user.includes('@') ? smtpSettings.user : '') ||
+    `no-reply@${siteDomain || 'example.com'}`,
   defaultFromName: process.env.EMAIL_FROM_NAME || 'MLD Website',
 }
 const email = !smtpSettings.host
